@@ -55,7 +55,6 @@
   gap: 6px;
   padding-top: 2px;
   color: var(--aad-fg-muted);
-  input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--aad-primary-bg); cursor: pointer; }
   input.aad-st-text { width: 160px; padding: 4px 8px; border: 1px solid var(--aad-border); border-radius: 6px; color: var(--aad-fg); background: var(--aad-bg); font: inherit; }
   input[type="number"] {
     width: 64px;
@@ -67,6 +66,46 @@
     font: inherit;
     text-align: right;
   }
+}
+
+.aad-switch {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  // The checkbox covers the whole switch (clickable, focusable) but is invisible.
+  input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+}
+.aad-switch-track {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--aad-border);
+  border-radius: 12px;
+  background: var(--aad-bg-hover);
+  transition: background-color .15s, border-color .15s;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(1, 4, 9, .35);
+    transition: transform .15s;
+  }
+}
+.aad-switch input:checked + .aad-switch-track {
+  border-color: transparent;
+  background: var(--aad-primary-bg);
+  &::after { transform: translateX(16px); }
+}
+.aad-switch input:hover:not(:checked) + .aad-switch-track { border-color: var(--aad-fg-muted); }
+.aad-switch input:focus-visible + .aad-switch-track { outline: 2px solid var(--aad-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .aad-switch-track, .aad-switch-track::after { transition: none; }
 }
 
 .aad-st-footer {

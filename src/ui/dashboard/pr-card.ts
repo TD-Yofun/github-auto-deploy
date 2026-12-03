@@ -1,5 +1,5 @@
 /**
- * A card listing pull requests. "My pull requests" shows live merge / CI / review status (and
+ * A workspace panel listing pull requests (its title and count live on the dashboard's tab). "My pull requests" shows live merge / CI / review status (and
  * opens the CI details modal); review queues stay plain: title, repository, author, age.
  */
 import {
@@ -20,9 +20,10 @@ export interface CardController {
 }
 
 interface Options {
+  /** Used for accessible names; the visible title is the dashboard tab. */
   title: string;
-  /** Icon shown in front of the title (SVG markup). */
-  icon: string;
+  /** Called with the total whenever it is known (null while loading or on error): the tab badge. */
+  onCount?: (count: number | null) => void;
   kind: PullRequestKind;
   /** Load and show merge / CI / review status per row. */
   showStatus: boolean;
@@ -41,8 +42,8 @@ const CONCURRENCY = 4;
 const statusCache = new Map<string, { headSha: string; at: number; status: PullRequestStatus }>();
 
 export function createPullRequestCard(options: Options): CardController {
-  const el = document.createElement('section');
-  el.className = 'aad-card';
+  const el = document.createElement('div');
+  el.className = 'aad-panel';
   let state: State = { kind: 'loading' };
   let generation = 0;
 
@@ -78,14 +79,15 @@ export function createPullRequestCard(options: Options): CardController {
   }
 
   function render(): void {
-    const count = state.kind === 'ready' ? `<span class="aad-count">${state.total}</span>` : '';
-    el.innerHTML = `<header class="aad-card-header">
-      <h2><span class="aad-title-icon">${options.icon}</span>${esc(options.title)}${count}</h2>
+    options.onCount?.(state.kind === 'ready' ? state.total : null);
+    const summary = state.kind === 'ready' && state.total > 0 ? `${state.total} ${state.total === 1 ? 'pull request' : 'pull requests'}` : '';
+    el.innerHTML = `<div class="aad-panel-bar">
+      <span class="aad-hint">${summary}</span>
       <span class="aad-card-actions">
         <a class="aad-link" href="${esc(pullRequestSearchUrl(options.kind))}" target="_blank" rel="noopener">View all</a>
         <button type="button" class="aad-icon-btn" data-refresh title="Refresh" aria-label="Refresh ${esc(options.title)}" ${state.kind === 'loading' ? 'disabled' : ''}>↻</button>
       </span>
-    </header><div class="aad-card-body">${body()}</div>`;
+    </div><div class="aad-panel-body">${body()}</div>`;
   }
 
   function paintStatus(pr: PullRequest, status: PullRequestStatus | null): void {

@@ -111,10 +111,11 @@ export function initSettings(initial: Config, handler: (key: keyof Config) => vo
 }
 
 // ── Dialog ─────────────────────────────────────────────────
-function checkboxRow(id: string, label: string, description: string, checked: boolean): string {
+/** An on/off setting as a switch. A real checkbox stays underneath (role=switch) for keyboard and screen readers. */
+function toggleRow(id: string, label: string, description: string, checked: boolean): string {
   return `<div class="aad-st-row">
     <div class="aad-st-label"><label for="${id}">${label}</label><p>${description}</p></div>
-    <div class="aad-st-control"><input id="${id}" type="checkbox" ${checked ? 'checked' : ''}></div>
+    <div class="aad-st-control"><span class="aad-switch"><input id="${id}" type="checkbox" role="switch" ${checked ? 'checked' : ''}><span class="aad-switch-track" aria-hidden="true"></span></span></div>
   </div>`;
 }
 
@@ -163,7 +164,7 @@ const TABS: Tab[] = [
           <input id="aad-st-interval" type="number" min="${INTERVAL_MIN}" max="${INTERVAL_MAX}" value="${config.interval}"><span>s</span>
         </div>
       </div>
-      ${checkboxRow('aad-st-savelog', 'Show log file path', 'Display the log file name in the run panel. Logs are always kept and downloadable.', config.saveLog)}`,
+      ${toggleRow('aad-st-savelog', 'Show log file path', 'Display the log file name in the run panel. Logs are always kept and downloadable.', config.saveLog)}`,
   },
   {
     id: 'dashboard',
@@ -171,7 +172,7 @@ const TABS: Tab[] = [
     icon: ICON_HOME,
     description: 'The work dashboard that can replace the GitHub home page.',
     body: () => `
-      ${checkboxRow('aad-st-home', 'Work dashboard', 'Replace the GitHub home page with favorites, my pull requests, review requests and repository search. Turn off to restore the original page.', config.homeDashboard)}
+      ${toggleRow('aad-st-home', 'Work dashboard', 'Replace the GitHub home page with favorites, my pull requests, review requests and repository search. Turn off to restore the original page.', config.homeDashboard)}
       <div class="aad-st-row">
         <div class="aad-st-label">
           <label for="aad-st-orgs">Organizations</label>

@@ -89,7 +89,7 @@ On every GitHub page load the script compares its `@version` with the latest rel
 
 ### Work Dashboard
 
-On `github.com/` the script replaces GitHub's home page with a dashboard of cards (GitHub's own content is only hidden — turn **Work dashboard** off in the settings to get it back):
+On `github.com/` the script replaces GitHub's home page with a dashboard (GitHub's own content is only hidden — turn **Work dashboard** off in the settings to get it back):
 
 - **Search bar** — focus it and type to search repositories of your organization(s) **and your own account** in one go (the signed-in user is read from the page, no setting needed); results float over the page, ↑/↓ + Enter open a result, ☆ adds it to the favorites. Organizations are detected automatically (the list GitHub embeds in its home page, then the account switcher, then organizations awaiting SSO), or set in **Settings → Dashboard → Organizations**.
 - **Favorite repositories** — your own list (stored in Tampermonkey storage, independent of GitHub's own favorites) with quick links to PRs and Actions. Add with ☆ in the search results, or type `owner/repo` (or paste a repository URL) and press Enter; filter by typing. **Tag** a repository with the tag button on its row — it opens a small popover (type a tag and press Enter, or click an existing one; click anywhere else or press Esc to close it); tags show as tabs above the list — **All** is always first and selected by default, then one tab per tag (alphabetical, with counts) in a single row, each tab as wide as its own label, with a visible horizontal scrollbar (mouse wheel, trackpad, drag the bar or arrow keys; a faded edge shows where more tags are), and filtering by text works inside a tab. A row shows only the repository name and its tags; the drag handle (a full-row-height strip in the card's left padding), PR / Actions shortcuts and the tag / remove buttons appear on hover or keyboard focus. Removing a favorite (×) asks for confirmation first — it also drops the repository's tags (un-starring in the search only asks when the repository has tags). Adding a repository while a tag tab is selected gives it that tag. **Reorder** by dragging a row's handle (⋮⋮) — or focus the handle and press ↑ / ↓; the order is saved. Handles are only shown on the **All** tab without a text filter.
@@ -98,9 +98,9 @@ On `github.com/` the script replaces GitHub's home page with a dashboard of card
 
 Empty and error states show an icon, a title and a short message (nothing to review, SSO hiding results, GitHub unreachable…).
 
-Layout: three equal-width cards; two columns (the last card spans both) below 960 px, one column below 640 px.
+Layout: a fixed-width **sidebar** with your favorites (navigation, always visible) next to a **workspace** whose **tabs** hold the work queues — *My pull requests* and *Review requested*, each with a count badge (red when something waits for your review). The selected tab is remembered. Below 860 px the sidebar moves above the workspace. A new queue is one entry in `panels` (`dashboard/dashboard.ts`).
 
-Cards in a row share one height and scroll inside, so one long list never stretches the page; each card shows at most 10 (review: 20) entries with a "Showing N of M" footer.
+The sidebar and the workspace share one height and scroll inside, so one long list never stretches the page; each queue shows at most 10 (review: 20) entries with a "Showing N of M" footer.
 
 Everything is read from GitHub's own JSON (search page data and the PR page's `page_data/merge_box` and `status_checks`) through your signed-in session; no token is stored or required. Statuses are cached for 2 minutes (per head commit) and the dashboard refreshes when you return to the tab after 3 minutes.
 
