@@ -1,5 +1,12 @@
 
 
+## [1.0.22](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.21...v1.0.22) (2026-12-03)
+
+
+### Features
+
+* sidebar + tabbed workspace dashboard layout and toggle switches in settings ([bab339f](https://github.com/TD-Yofun/github-auto-deploy/commit/bab339fcac051e8d7e1b158dc716403c89d1139f))
+
 ## [1.0.21](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.20...v1.0.21) (2026-12-03)
 
 
