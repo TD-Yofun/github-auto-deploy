@@ -1,11 +1,12 @@
 /** Repository search over the organizations and your own account: results appear in a floating panel while the input has focus. */
-import { addFavorite, isFavorite, removeFavorite, subscribeFavorites } from '../../core/favorites';
+import { addFavorite, getTags, isFavorite, removeFavorite, subscribeFavorites } from '../../core/favorites';
 import { LoginRequiredError } from '../../core/github';
 import { getCurrentLogin, getOrganizations } from '../../core/organizations';
 import { searchRepositories, type RepositoryHit, type RepositorySearchResult } from '../../core/repo-search';
 import { getSsoOrganizations } from '../../core/sso';
 import { esc, renderMarked } from '../../utils/helpers';
 import { ICON_REPO, ICON_SEARCH } from '../icons';
+import { confirmDialog } from '../confirm';
 import { renderEmptyState } from './empty-state';
 import { renderSsoNotice } from './sso-notice';
 
@@ -136,11 +137,23 @@ export function createSearchBox(getOrganizationSetting: () => string): SearchBox
     }
   });
   popover.addEventListener('mousedown', (event) => event.preventDefault()); // keep input focus
-  popover.addEventListener('click', (event) => {
+  popover.addEventListener('click', async (event) => {
     const star = (event.target as HTMLElement).closest<HTMLElement>('[data-star]');
     if (!star) return;
     const name = star.dataset.star!;
-    if (isFavorite(name)) removeFavorite(name); else addFavorite(name);
+    if (!isFavorite(name)) { addFavorite(name); return; }
+    // Un-starring is a one-click undo, unless it would also throw away tags.
+    const tags = getTags(name);
+    if (tags.length) {
+      const ok = await confirmDialog({
+        title: 'Remove from favorites?',
+        message: `${name} will be removed from your favorite repositories.`,
+        detail: `Its ${tags.length === 1 ? 'tag' : 'tags'} (${tags.join(', ')}) will be removed too.`,
+        confirmLabel: 'Remove',
+      });
+      if (!ok) return;
+    }
+    removeFavorite(name);
   });
   document.addEventListener('mousedown', (event) => {
     if (open && !el.contains(event.target as Node)) setOpen(false);

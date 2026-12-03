@@ -3,6 +3,8 @@
  * (or ☆ in the search), tag from the tag button on a row, reorder by dragging the handle or with
  * ↑/↓ on it. The stored order is the displayed order.
  *
+ * Tags are edited in a small popover anchored to the row's tag button (closes on outside click / Esc).
+ *
  * A row shows only the repository name and its tags; the drag handle, PR / Actions shortcuts and
  * the tag / remove buttons appear on hover or keyboard focus, so the list stays quiet.
  */
@@ -11,6 +13,7 @@ import {
   parseRepository, removeFavorite, removeTag, subscribeFavorites,
 } from '../../core/favorites';
 import { esc } from '../../utils/helpers';
+import { confirmDialog } from '../confirm';
 import { ICON_GRIP, ICON_PLAY_CIRCLE, ICON_PULL, ICON_STAR, ICON_TAG } from '../icons';
 import { renderEmptyState } from './empty-state';
 import type { CardController } from './pr-card';
@@ -34,12 +37,75 @@ export function createFavoritesCard(): CardController {
 
   /** Selected tag tab; null is "All". Not persisted: the card always opens on All. */
   let activeTag: string | null = null;
-  /** Repository whose tag editor is open. */
+  /** Repository whose tag popover is open. */
   let editing: string | null = null;
   /** Repository to re-focus after a keyboard move re-rendered the list. */
   let refocus: string | null = null;
   /** Put the cursor back in the tag input after a re-render (adding several tags in a row). */
   let refocusEditor = false;
+
+  // The tag editor: a fixed-position popover so the card's own scrolling and clipping cannot cut it off.
+  const pop = document.createElement('div');
+  pop.className = 'aad-tag-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', 'Edit tags');
+  pop.hidden = true;
+  el.append(pop);
+
+  const anchorOf = (name: string | null): HTMLElement | null =>
+    name ? list.querySelector<HTMLElement>(`[data-edit-tags="${CSS.escape(name)}"]`) : null;
+
+  function closePopover(): void {
+    if (editing === null) return;
+    editing = null;
+    renderList();
+    renderPopover();
+  }
+
+  /** Under the tag button, right-aligned to it; above it when there is no room below. */
+  function placePopover(anchor: HTMLElement): void {
+    const a = anchor.getBoundingClientRect();
+    const body = el.querySelector<HTMLElement>('.aad-card-body')!.getBoundingClientRect();
+    if (a.bottom < body.top || a.top > body.bottom) { closePopover(); return; } // scrolled out of the card
+    const w = pop.offsetWidth;
+    const h = pop.offsetHeight;
+    const left = Math.min(Math.max(8, a.right - w), window.innerWidth - w - 8);
+    let top = a.bottom + 6;
+    if (top + h > window.innerHeight - 8 && a.top - 6 - h > 8) top = a.top - 6 - h;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+  }
+
+  function renderPopover(): void {
+    const anchor = anchorOf(editing);
+    if (!editing || !anchor) {
+      editing = null;
+      pop.hidden = true;
+      pop.innerHTML = '';
+      return;
+    }
+    const typed = pop.querySelector<HTMLInputElement>('[data-tag-input]')?.value ?? '';
+    pop.innerHTML = editorHtml(editing);
+    const field = pop.querySelector<HTMLInputElement>('[data-tag-input]')!;
+    if (typed && !refocusEditor) field.value = typed; // a re-render must not eat what is being typed
+    pop.hidden = false;
+    placePopover(anchor);
+    if (refocusEditor) { field.focus(); refocusEditor = false; }
+  }
+
+  const reposition = (): void => {
+    if (!el.isConnected || editing === null) return;
+    const anchor = anchorOf(editing);
+    if (anchor) placePopover(anchor); else closePopover();
+  };
+  window.addEventListener('scroll', reposition, true);
+  window.addEventListener('resize', reposition);
+  document.addEventListener('mousedown', (event) => {
+    if (editing === null || !el.isConnected) return;
+    const target = event.target as HTMLElement;
+    if (pop.contains(target) || target.closest('[data-edit-tags]')) return; // the button toggles it itself
+    closePopover();
+  });
 
   const sameTag = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
@@ -53,13 +119,6 @@ export function createFavoritesCard(): CardController {
       const on = item.tag === null ? activeTag === null : activeTag !== null && sameTag(activeTag, item.tag);
       return `<button type="button" role="tab" class="aad-tab${on ? ' is-active' : ''}" data-tab="${item.tag === null ? '' : esc(item.tag)}" aria-selected="${on}" tabindex="${on ? 0 : -1}" title="${item.tag === null ? 'All favorites' : `Tag: ${esc(item.tag)}`}"><span class="aad-tab-label">${esc(item.label)}</span><span class="aad-tab-count">${item.count}</span></button>`;
     }).join('');
-    layoutTabs();
-  }
-
-  /** One row while every tab fits; otherwise two rows (filled column by column) that scroll sideways. */
-  function layoutTabs(): void {
-    tabs.dataset.rows = '1';
-    if (tabs.scrollWidth > tabs.clientWidth + 1) tabs.dataset.rows = '2';
     updateFade();
   }
 
@@ -81,7 +140,7 @@ export function createFavoritesCard(): CardController {
   }
 
   tabs.addEventListener('scroll', updateFade, { passive: true });
-  new ResizeObserver(layoutTabs).observe(tabs);
+  new ResizeObserver(updateFade).observe(tabs);
   // A plain mouse wheel scrolls the strip sideways while it can; at either end the page scrolls on.
   tabs.addEventListener('wheel', (event) => {
     if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || tabs.scrollWidth <= tabs.clientWidth) return;
@@ -97,6 +156,7 @@ export function createFavoritesCard(): CardController {
     const own = getTags(name);
     const suggestions = listTags().filter((t) => !own.some((o) => sameTag(o, t.tag)));
     return `<div class="aad-tag-editor">
+      <div class="aad-tag-title">Tags · <span>${esc(name.split('/')[1] ?? name)}</span></div>
       ${own.length ? `<div class="aad-tag-list">${own.map((t) => `<span class="aad-tag aad-tag--removable">${esc(t)}<button type="button" data-remove-tag="${esc(t)}" data-repo="${esc(name)}" title="Remove tag ${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`).join('')}</div>` : ''}
       <input class="aad-tag-input" type="text" data-tag-input="${esc(name)}" maxlength="${MAX_TAG_LENGTH}" placeholder="Add a tag and press Enter" aria-label="Add a tag to ${esc(name)}" autocomplete="off" spellcheck="false">
       ${suggestions.length ? `<div class="aad-tag-list aad-tag-suggestions"><span class="aad-hint">Existing:</span>${suggestions.map((t) => `<button type="button" class="aad-tag" data-add-tag="${esc(t.tag)}" data-repo="${esc(name)}" title="Add tag ${esc(t.tag)}">+ ${esc(t.tag)}</button>`).join('')}</div>` : ''}
@@ -104,6 +164,11 @@ export function createFavoritesCard(): CardController {
   }
 
   function render(): void {
+    renderList();
+    renderPopover();
+  }
+
+  function renderList(): void {
     const all = getFavorites();
     renderTabs();
     const query = input.value.trim().toLowerCase();
@@ -141,17 +206,12 @@ export function createFavoritesCard(): CardController {
         <button type="button" class="aad-icon-btn" data-remove="${esc(name)}" title="Remove from favorites" aria-label="Remove ${esc(name)} from favorites">×</button>
       </div>
       </div>
-      ${open ? editorHtml(name) : ''}
     </li>`;
     }).join('')}</ul>`;
 
     if (refocus) {
       list.querySelector<HTMLElement>(`[data-grip="${CSS.escape(refocus)}"]`)?.focus();
       refocus = null;
-    }
-    if (refocusEditor) {
-      list.querySelector<HTMLInputElement>('[data-tag-input]')?.focus();
-      refocusEditor = false;
     }
   }
 
@@ -240,6 +300,18 @@ export function createFavoritesCard(): CardController {
     render();
   });
 
+  /** Removing a favorite also drops its tags, so it is confirmed. */
+  async function confirmRemove(name: string): Promise<void> {
+    const tags = getTags(name);
+    const ok = await confirmDialog({
+      title: 'Remove from favorites?',
+      message: `${name} will be removed from your favorite repositories.`,
+      detail: tags.length ? `Its ${tags.length === 1 ? 'tag' : 'tags'} (${tags.join(', ')}) will be removed too.` : undefined,
+      confirmLabel: 'Remove',
+    });
+    if (ok) removeFavorite(name);
+  }
+
   const selectTab = (tag: string | null): void => {
     activeTag = tag;
     editing = null;
@@ -257,13 +329,14 @@ export function createFavoritesCard(): CardController {
     if (chip) { selectTab(chip.dataset.tagChip ?? null); return; }
 
     const remove = get('data-remove')?.dataset.remove;
-    if (remove) { removeFavorite(remove); return; }
+    if (remove) { void confirmRemove(remove); return; }
 
     const edit = get('data-edit-tags')?.dataset.editTags;
     if (edit) {
       editing = editing && editing.toLowerCase() === edit.toLowerCase() ? null : edit;
       refocusEditor = editing !== null;
       render();
+      if (editing === null) anchorOf(edit)?.focus();
       return;
     }
     const removeFrom = get('data-remove-tag');

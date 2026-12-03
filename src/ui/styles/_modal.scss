@@ -29,6 +29,15 @@
   box-shadow: 0 8px 32px rgba(1, 4, 9, .32);
 }
 
+.aad-modal--sm { width: 420px; }
+.aad-confirm-body {
+  padding: 14px 16px 4px;
+  p { margin: 0; }
+  p + p { margin-top: 6px; }
+  .aad-hint { padding: 0; }
+}
+.aad-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 16px 16px; }
+
 .aad-modal-header {
   display: flex;
   flex-shrink: 0;

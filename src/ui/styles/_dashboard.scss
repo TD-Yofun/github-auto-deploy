@@ -328,19 +328,18 @@ button.aad-chip--button {
   position: relative; // offsetParent for scrolling the selected tab into view
   display: flex;
   gap: 4px;
-  // Too many tags for one row: two rows, filled column by column, scrolling sideways.
-  &[data-rows="2"] {
-    display: grid;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    align-content: start;
-  }
-  padding-bottom: 6px;
+  padding-bottom: 8px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  // One row, every tab as wide as its own label, with a visible (not auto-hiding) thin scrollbar.
+  // Chromium ignores ::-webkit-scrollbar once scrollbar-width is set, so the standard properties are Firefox-only.
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--aad-border) transparent;
+  }
+  &::-webkit-scrollbar { height: 6px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: var(--aad-border); border-radius: 3px; &:hover { background: var(--aad-fg-muted); } }
   &[data-fade="right"] {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
     mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
@@ -413,15 +412,33 @@ button.aad-chip--button {
 }
 .aad-icon-btn.is-on { color: var(--aad-accent); background: var(--aad-bg-hover); }
 
+.aad-tag-pop {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
+  background: var(--aad-bg);
+  border: 1px solid var(--aad-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(1, 4, 9, .18);
+  &[hidden] { display: none; }
+}
 .aad-tag-editor {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 0 0 8px;
-  padding: 8px;
-  border: 1px solid var(--aad-border-muted);
-  border-radius: 8px;
-  background: var(--aad-bg-inset);
+  gap: 8px;
+  padding: 12px;
+}
+.aad-tag-title {
+  color: var(--aad-fg-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  span { color: var(--aad-fg); font-weight: 600; }
 }
 .aad-tag-list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .aad-tag-input {
