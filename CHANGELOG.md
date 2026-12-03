@@ -1,5 +1,12 @@
 
 
+## [1.0.23](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.22...v1.0.23) (2026-12-03)
+
+
+### Features
+
+* issues, starred and contributions panels, panel switches, lazy loading and Pinned naming ([c6a1aa4](https://github.com/TD-Yofun/github-auto-deploy/commit/c6a1aa4ba74539aa63220357f589b38efbda7882))
+
 ## [1.0.22](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.21...v1.0.22) (2026-12-03)
 
 
