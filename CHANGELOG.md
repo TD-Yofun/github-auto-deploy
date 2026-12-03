@@ -1,5 +1,12 @@
 
 
+## [1.0.21](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.20...v1.0.21) (2026-12-03)
+
+
+### Features
+
+* tag editor popover, scrollable tag tabs and delete confirmation ([a5ecc0a](https://github.com/TD-Yofun/github-auto-deploy/commit/a5ecc0a3c152cac28d0e8d0884256fd4cc036776))
+
 ## [1.0.20](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.19...v1.0.20) (2026-11-25)
 
 
