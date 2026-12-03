@@ -1,13 +1,13 @@
 /** Repository search over the organizations and your own account: results appear in a floating panel while the input has focus. */
-import { addFavorite, getTags, isFavorite, removeFavorite, subscribeFavorites } from '../../core/favorites';
+import { isFavorite, subscribeFavorites } from '../../core/favorites';
 import { LoginRequiredError } from '../../core/github';
 import { getCurrentLogin, getOrganizations } from '../../core/organizations';
 import { searchRepositories, type RepositoryHit, type RepositorySearchResult } from '../../core/repo-search';
 import { getSsoOrganizations } from '../../core/sso';
 import { esc, renderMarked } from '../../utils/helpers';
-import { ICON_REPO, ICON_SEARCH } from '../icons';
-import { confirmDialog } from '../confirm';
+import { ICON_PIN, ICON_REPO, ICON_SEARCH } from '../icons';
 import { renderEmptyState } from './empty-state';
+import { togglePin } from './pin';
 import { renderSsoNotice } from './sso-notice';
 
 const DEBOUNCE_MS = 250;
@@ -60,7 +60,7 @@ export function createSearchBox(getOrganizationSetting: () => string): SearchBox
           return renderEmptyState({ icon: 'search', title: 'No repositories found', message: `Nothing in ${scope()} matches “${query}”.` }) + renderSsoNotice(blocked, true);
         }
         return hits().map((hit, index) => {
-          const starred = isFavorite(hit.fullName);
+          const pinned = isFavorite(hit.fullName);
           return `<div class="aad-hit${index === active ? ' is-active' : ''}" role="option" aria-selected="${index === active}" data-index="${index}">
             <span class="aad-row-icon aad-hit-icon" aria-hidden="true">${ICON_REPO}</span>
             <a class="aad-hit-main" href="${esc(hit.url)}" target="_blank" rel="noopener">
@@ -68,7 +68,7 @@ export function createSearchBox(getOrganizationSetting: () => string): SearchBox
               ${hit.descriptionMarked ? `<span class="aad-hit-desc">${renderMarked(hit.descriptionMarked)}</span>` : ''}
               ${hit.language ? `<span class="aad-hit-lang">${esc(hit.language)}</span>` : ''}
             </a>
-            <button type="button" class="aad-icon-btn aad-star${starred ? ' is-on' : ''}" data-star="${esc(hit.fullName)}" aria-pressed="${starred}" title="${starred ? 'Remove from favorites' : 'Add to favorites'}" aria-label="${starred ? 'Remove' : 'Add'} ${esc(hit.fullName)} ${starred ? 'from' : 'to'} favorites">${starred ? '★' : '☆'}</button>
+            <button type="button" class="aad-icon-btn aad-pin${pinned ? ' is-on' : ''}" data-pin="${esc(hit.fullName)}" aria-pressed="${pinned}" title="${pinned ? 'Unpin from the dashboard' : 'Pin to the dashboard'}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${esc(hit.fullName)}">${ICON_PIN}</button>
           </div>`;
         }).join('') + renderSsoNotice(blocked, true);
       }
@@ -137,23 +137,9 @@ export function createSearchBox(getOrganizationSetting: () => string): SearchBox
     }
   });
   popover.addEventListener('mousedown', (event) => event.preventDefault()); // keep input focus
-  popover.addEventListener('click', async (event) => {
-    const star = (event.target as HTMLElement).closest<HTMLElement>('[data-star]');
-    if (!star) return;
-    const name = star.dataset.star!;
-    if (!isFavorite(name)) { addFavorite(name); return; }
-    // Un-starring is a one-click undo, unless it would also throw away tags.
-    const tags = getTags(name);
-    if (tags.length) {
-      const ok = await confirmDialog({
-        title: 'Remove from favorites?',
-        message: `${name} will be removed from your favorite repositories.`,
-        detail: `Its ${tags.length === 1 ? 'tag' : 'tags'} (${tags.join(', ')}) will be removed too.`,
-        confirmLabel: 'Remove',
-      });
-      if (!ok) return;
-    }
-    removeFavorite(name);
+  popover.addEventListener('click', (event) => {
+    const pin = (event.target as HTMLElement).closest<HTMLElement>('[data-pin]')?.dataset.pin;
+    if (pin) void togglePin(pin);
   });
   document.addEventListener('mousedown', (event) => {
     if (open && !el.contains(event.target as Node)) setOpen(false);

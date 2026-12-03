@@ -2,11 +2,12 @@
  * Settings — a header entry on every GitHub page that opens a configuration dialog.
  * Changes are applied immediately (no Save button), matching GitHub's own toggles.
  */
-import { INTERVAL_MAX, INTERVAL_MIN, normalizeInterval, saveConfigField, type Config } from '../core/config';
+import { INTERVAL_MAX, INTERVAL_MIN, isPanelEnabled, normalizeInterval, saveConfigField, type Config } from '../core/config';
 import { parseOrganizations } from '../core/organizations';
 import { checkLatestVersion, getCurrentVersion, type VersionCheckResult } from '../core/version-check';
 import { renderUpdateNotice } from './update-notice';
 import { esc } from '../utils/helpers';
+import { PANEL_DEFINITIONS } from './dashboard/panels';
 import { CHECK_ICONS, ICON_ACTIVITY, ICON_CLOSE, ICON_HOME, ICON_INFO, ICON_SETTINGS } from './icons';
 import { lockScroll, unlockScroll } from './scroll-lock';
 
@@ -172,7 +173,7 @@ const TABS: Tab[] = [
     icon: ICON_HOME,
     description: 'The work dashboard that can replace the GitHub home page.',
     body: () => `
-      ${toggleRow('aad-st-home', 'Work dashboard', 'Replace the GitHub home page with favorites, my pull requests, review requests and repository search. Turn off to restore the original page.', config.homeDashboard)}
+      ${toggleRow('aad-st-home', 'Work dashboard', 'Replace the GitHub home page with your pinned repositories, work panels and repository search. Turn off to restore the original page.', config.homeDashboard)}
       <div class="aad-st-row">
         <div class="aad-st-label">
           <label for="aad-st-orgs">Organizations</label>
@@ -181,7 +182,10 @@ const TABS: Tab[] = [
         <div class="aad-st-control">
           <input id="aad-st-orgs" class="aad-st-text" type="text" value="${esc(config.organizations)}" placeholder="auto" spellcheck="false" autocomplete="off">
         </div>
-      </div>`,
+      </div>
+      <h4 class="aad-st-subtitle">Panels</h4>
+      <p class="aad-st-hint">Which panels appear next to your pinned repositories. A panel only loads its data the first time you open it.</p>
+      ${PANEL_DEFINITIONS.map((def) => toggleRow(`aad-st-panel-${def.id}`, def.title, def.description, isPanelEnabled(config.panels, def.id))).join('')}`,
   },
   {
     id: 'about',
@@ -287,6 +291,14 @@ function buildDialog(): HTMLDivElement {
   };
   bind('aad-st-savelog', 'saveLog');
   bind('aad-st-home', 'homeDashboard');
+  PANEL_DEFINITIONS.forEach((def) => {
+    const input = $<HTMLInputElement>(`aad-st-panel-${def.id}`);
+    input.addEventListener('change', () => {
+      config.panels = { ...config.panels, [def.id]: input.checked };
+      saveConfigField('panels', config.panels);
+      onChange('panels');
+    });
+  });
 
   // ── manual update check: bypasses the cache; a newer release locks the script right away ──
   const checkButton = overlay.querySelector<HTMLButtonElement>('[data-check-update]')!;

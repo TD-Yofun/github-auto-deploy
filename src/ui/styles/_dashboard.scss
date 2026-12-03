@@ -24,6 +24,7 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
   grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
   align-items: stretch;
   @media (max-width: 859px) { grid-template-columns: minmax(0, 1fr); } // sidebar moves above the workspace
+  &.is-solo { grid-template-columns: minmax(0, 1fr); } // every work panel switched off: favorites only
 }
 
 // Heading kept for screen readers only.
@@ -41,6 +42,7 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
 
 /* ── Cards ────────────────────────────────────────────── */
 .aad-card {
+  &[hidden] { display: none; }
   min-width: 0;
   background: var(--aad-bg);
   border: 1px solid var(--aad-border);
@@ -100,6 +102,7 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  &[hidden] { display: none; }
   &:hover { color: var(--aad-fg); }
   &.is-active { color: var(--aad-fg); border-bottom-color: var(--fgColor-accent, #fd8c73); }
   &:focus-visible { outline: 2px solid var(--aad-focus); outline-offset: -2px; border-radius: 6px; }
@@ -117,6 +120,59 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
   &[hidden] { display: none; }
   &.is-attention { color: #fff; background: var(--aad-danger); }
 }
+/* ── Contributions heat map ───────────────────────────── */
+.aad-heat-scroll { overflow-x: auto; padding: 4px 0 6px; &::-webkit-scrollbar { height: 6px; } &::-webkit-scrollbar-thumb { background: var(--aad-border); border-radius: 3px; } }
+.aad-heat { position: relative; width: max-content; padding-left: 30px; }
+.aad-heat-months { position: relative; height: 16px; margin-bottom: 2px; color: var(--aad-fg-muted); font-size: 11px; span { position: absolute; top: 0; } }
+.aad-heat-main { position: relative; }
+.aad-heat-weekdays {
+  position: absolute;
+  top: 0;
+  left: -30px;
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  gap: var(--gap);
+  color: var(--aad-fg-muted);
+  font-size: 11px;
+  line-height: var(--cell);
+  span:nth-child(1) { grid-row: 2; }
+  span:nth-child(2) { grid-row: 4; }
+  span:nth-child(3) { grid-row: 6; }
+}
+.aad-heat-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-columns: var(--cell);
+  gap: var(--gap);
+}
+.aad-heat-cell {
+  display: block;
+  width: var(--cell, 11px);
+  height: var(--cell, 11px);
+  border-radius: 2px;
+  background: var(--aad-heat-0);
+  outline: 1px solid rgba(31, 35, 40, .06);
+  outline-offset: -1px;
+  &.is-blank { visibility: hidden; }
+  &[data-level="1"] { background: var(--aad-heat-1); }
+  &[data-level="2"] { background: var(--aad-heat-2); }
+  &[data-level="3"] { background: var(--aad-heat-3); }
+  &[data-level="4"] { background: var(--aad-heat-4); }
+}
+.aad-heat-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; color: var(--aad-fg-muted); font-size: 11px; .aad-heat-cell { --cell: 11px; } }
+.aad-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+.aad-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border: 1px solid var(--aad-border-muted);
+  border-radius: 8px;
+  background: var(--aad-bg-inset);
+  strong { font-size: 16px; line-height: 1.3; }
+  span { color: var(--aad-fg-muted); font-size: 12px; }
+}
+
 .aad-work-panels { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .aad-panel { display: flex; flex: 1; flex-direction: column; min-height: 0; &[hidden] { display: none; } }
 .aad-panel-bar {
@@ -311,7 +367,9 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
 .aad-hit-name { font-weight: 600; mark { color: inherit; background: color-mix(in srgb, var(--aad-attention) 25%, transparent); border-radius: 2px; } }
 .aad-hit-desc { color: var(--aad-fg-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; mark { color: inherit; background: color-mix(in srgb, var(--aad-attention) 25%, transparent); } }
 .aad-hit-lang { color: var(--aad-fg-muted); font-size: 12px; }
-.aad-star { font-size: 16px; &.is-on { color: var(--aad-attention); } }
+.aad-pin { &.is-on { color: var(--aad-accent); .aad-icon { fill: currentColor; fill-opacity: .25; } } }
+// A starred repository: the pin sits at the right end of the row, over its first line.
+.aad-starred-row { padding-right: 32px; > .aad-pin { position: absolute; top: 6px; right: 0; } > .aad-row-icon { color: var(--aad-attention); } }
 
 /* ── SSO notice ───────────────────────────────────────── */
 .aad-sso {

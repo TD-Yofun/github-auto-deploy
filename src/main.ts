@@ -23,7 +23,7 @@ import {
 } from './ui/ui';
 import { initSettings, openSettings, setUpdateRequired } from './ui/settings';
 import { renderUpdateNotice } from './ui/update-notice';
-import { mountDashboard, updateDashboardOrganizations } from './ui/dashboard/dashboard';
+import { mountDashboard, updateDashboardOrganizations, updateDashboardPanels } from './ui/dashboard/dashboard';
 import { resetOrganizationCache } from './core/organizations';
 
 const config = loadConfig();
@@ -572,7 +572,7 @@ function checkPage(): void {
   if (!onTarget) {
     if (el) teardownPanel();
     const onHome = location.pathname === '/';
-    mountDashboard(versionGate === 'ok' && onHome && config.homeDashboard, config.organizations);
+    mountDashboard(versionGate === 'ok' && onHome && config.homeDashboard, config.organizations, config.panels);
     return;
   }
 
@@ -593,6 +593,9 @@ function onConfigChange(key: keyof Config): void {
       break;
     case 'homeDashboard':
       checkPage();
+      break;
+    case 'panels':
+      updateDashboardPanels(config.panels);
       break;
     case 'organizations':
       resetOrganizationCache();

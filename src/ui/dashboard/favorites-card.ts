@@ -1,6 +1,6 @@
 /**
- * Favorite repositories: tabs by tag (All first), filter by typing, add by typing owner/repo + Enter
- * (or ☆ in the search), tag from the tag button on a row, reorder by dragging the handle or with
+ * Pinned repositories (the dashboard's own list; GitHub stars live in the Starred panel): tabs by tag (All first), filter by typing, add by typing owner/repo + Enter
+ * (or the pin in the search), tag from the tag button on a row, reorder by dragging the handle or with
  * ↑/↓ on it. The stored order is the displayed order.
  *
  * Tags are edited in a small popover anchored to the row's tag button (closes on outside click / Esc).
@@ -14,17 +14,17 @@ import {
 } from '../../core/favorites';
 import { esc } from '../../utils/helpers';
 import { confirmDialog } from '../confirm';
-import { ICON_GRIP, ICON_PLAY_CIRCLE, ICON_PULL, ICON_STAR, ICON_TAG } from '../icons';
+import { ICON_GRIP, ICON_PIN, ICON_PLAY_CIRCLE, ICON_PULL, ICON_TAG } from '../icons';
 import { renderEmptyState } from './empty-state';
 import type { CardController } from './pr-card';
 
 export function createFavoritesCard(): CardController {
   const el = document.createElement('section');
   el.className = 'aad-card';
-  el.innerHTML = `<header class="aad-card-header"><h2><span class="aad-title-icon">${ICON_STAR}</span>Favorite repositories<span class="aad-count" data-count></span></h2></header>
+  el.innerHTML = `<header class="aad-card-header"><h2><span class="aad-title-icon">${ICON_PIN}</span>Pinned repositories<span class="aad-count" data-count></span></h2></header>
     <div class="aad-card-body">
-      <div class="aad-tabs-wrap"><div class="aad-tabs" role="tablist" aria-label="Filter favorites by tag" data-tabs></div></div>
-      <input class="aad-input" type="search" data-filter placeholder="Filter, or add owner/repo…" aria-label="Filter or add favorite repositories" autocomplete="off" spellcheck="false">
+      <div class="aad-tabs-wrap"><div class="aad-tabs" role="tablist" aria-label="Filter pinned repositories by tag" data-tabs></div></div>
+      <input class="aad-input" type="search" data-filter placeholder="Filter, or add owner/repo…" aria-label="Filter or add pinned repositories" autocomplete="off" spellcheck="false">
       <div data-hint class="aad-hint" hidden></div>
       <div data-list></div>
     </div>`;
@@ -183,8 +183,8 @@ export function createFavoritesCard(): CardController {
 
     if (shown.length === 0) {
       list.innerHTML = all.length === 0
-        ? renderEmptyState({ icon: 'star', title: 'No favorites yet', message: 'Click ☆ on a search result, or type owner/repo above and press Enter.' })
-        : renderEmptyState({ icon: 'search', title: 'No matching favorites', message: addable ? `Press Enter to add ${candidate}.` : 'Try a different keyword.' });
+        ? renderEmptyState({ icon: 'pin', title: 'No pinned repositories yet', message: 'Click the pin on a search result, or type owner/repo above and press Enter.' })
+        : renderEmptyState({ icon: 'search', title: 'No matching pinned repositories', message: addable ? `Press Enter to add ${candidate}.` : 'Try a different keyword.' });
       return;
     }
     // Rows of a filtered or tagged list do not map onto positions of the full list, so reordering is off.
@@ -203,7 +203,7 @@ export function createFavoritesCard(): CardController {
         <a class="aad-icon-btn" href="https://github.com/${esc(name)}/pulls" target="_blank" rel="noopener" title="Pull requests" aria-label="Pull requests of ${esc(name)}">${ICON_PULL}</a>
         <a class="aad-icon-btn" href="https://github.com/${esc(name)}/actions" target="_blank" rel="noopener" title="Actions" aria-label="Actions of ${esc(name)}">${ICON_PLAY_CIRCLE}</a>
         <button type="button" class="aad-icon-btn${open ? ' is-on' : ''}" data-edit-tags="${esc(name)}" aria-expanded="${open}" title="Edit tags" aria-label="Edit tags of ${esc(name)}">${ICON_TAG}</button>
-        <button type="button" class="aad-icon-btn" data-remove="${esc(name)}" title="Remove from favorites" aria-label="Remove ${esc(name)} from favorites">×</button>
+        <button type="button" class="aad-icon-btn" data-remove="${esc(name)}" title="Unpin" aria-label="Unpin ${esc(name)}">×</button>
       </div>
       </div>
     </li>`;
@@ -300,14 +300,14 @@ export function createFavoritesCard(): CardController {
     render();
   });
 
-  /** Removing a favorite also drops its tags, so it is confirmed. */
+  /** Unpinning also drops the tags, so it is confirmed. */
   async function confirmRemove(name: string): Promise<void> {
     const tags = getTags(name);
     const ok = await confirmDialog({
-      title: 'Remove from favorites?',
-      message: `${name} will be removed from your favorite repositories.`,
+      title: 'Unpin this repository?',
+      message: `${name} will be removed from your pinned repositories.`,
       detail: tags.length ? `Its ${tags.length === 1 ? 'tag' : 'tags'} (${tags.join(', ')}) will be removed too.` : undefined,
-      confirmLabel: 'Remove',
+      confirmLabel: 'Unpin',
     });
     if (ok) removeFavorite(name);
   }

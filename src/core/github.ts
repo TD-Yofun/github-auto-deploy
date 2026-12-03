@@ -30,6 +30,13 @@ export async function fetchEmbeddedPayload<T>(path: string): Promise<T> {
   return (JSON.parse(raw) as { payload: T }).payload;
 }
 
+/** Fetch an HTML fragment (e.g. the contribution graph) and parse it. */
+export async function fetchHtml(path: string): Promise<Document> {
+  const response = await fetch(path, { credentials: 'same-origin', headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' } });
+  assertOk(response);
+  return new DOMParser().parseFromString(await response.text(), 'text/html');
+}
+
 /** Fetch one of the `page_data/*` JSON endpoints the PR page itself calls. */
 export async function fetchJson<T>(path: string): Promise<T> {
   const response = await fetch(path, { credentials: 'same-origin', headers: JSON_HEADERS });

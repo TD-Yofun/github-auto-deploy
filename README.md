@@ -20,7 +20,7 @@ Built with **Vite + TypeScript**, outputs `build/auto-approve-deploy.user.js` (d
 - **Watchdog auto-reload** — If no progress for 10 minutes, the page reloads and monitoring resumes from session state
 - **Persistent across refreshes** — Counters, event timeline, and logs are restored after page reload via `wasRunning()` detection
 - **Logs always persisted** — Per-run log buffer survives refresh; download as `aad-run-<runId>.log` anytime
-- **Work dashboard** — Replaces GitHub's home page with favorites, my open PRs (merge / CI / review status), review requests and an organization repository search; SSO-aware
+- **Work dashboard** — Replaces GitHub's home page with pinned repositories, my open PRs (merge / CI / review status), review requests and an organization repository search; SSO-aware
 - **bfcache safe** — `pageshow.persisted` re-initializes the panel after browser back/forward navigation
 - **Global error capture** — `window.error` and `unhandledrejection` are surfaced into the panel log
 - **Version check** — Compares against the latest public userscript release asset; outdated scripts are blocked with a prominent install link
@@ -92,13 +92,16 @@ On every GitHub page load the script compares its `@version` with the latest rel
 On `github.com/` the script replaces GitHub's home page with a dashboard (GitHub's own content is only hidden — turn **Work dashboard** off in the settings to get it back):
 
 - **Search bar** — focus it and type to search repositories of your organization(s) **and your own account** in one go (the signed-in user is read from the page, no setting needed); results float over the page, ↑/↓ + Enter open a result, ☆ adds it to the favorites. Organizations are detected automatically (the list GitHub embeds in its home page, then the account switcher, then organizations awaiting SSO), or set in **Settings → Dashboard → Organizations**.
-- **Favorite repositories** — your own list (stored in Tampermonkey storage, independent of GitHub's own favorites) with quick links to PRs and Actions. Add with ☆ in the search results, or type `owner/repo` (or paste a repository URL) and press Enter; filter by typing. **Tag** a repository with the tag button on its row — it opens a small popover (type a tag and press Enter, or click an existing one; click anywhere else or press Esc to close it); tags show as tabs above the list — **All** is always first and selected by default, then one tab per tag (alphabetical, with counts) in a single row, each tab as wide as its own label, with a visible horizontal scrollbar (mouse wheel, trackpad, drag the bar or arrow keys; a faded edge shows where more tags are), and filtering by text works inside a tab. A row shows only the repository name and its tags; the drag handle (a full-row-height strip in the card's left padding), PR / Actions shortcuts and the tag / remove buttons appear on hover or keyboard focus. Removing a favorite (×) asks for confirmation first — it also drops the repository's tags (un-starring in the search only asks when the repository has tags). Adding a repository while a tag tab is selected gives it that tag. **Reorder** by dragging a row's handle (⋮⋮) — or focus the handle and press ↑ / ↓; the order is saved. Handles are only shown on the **All** tab without a text filter.
+- **Pinned repositories** — your own list, kept by this script (Tampermonkey storage) and unrelated to your GitHub stars — which is why it uses a 📌 pin and not a ☆ with quick links to PRs and Actions. Add with the pin in the search results, or type `owner/repo` (or paste a repository URL) and press Enter; filter by typing. **Tag** a repository with the tag button on its row — it opens a small popover (type a tag and press Enter, or click an existing one; click anywhere else or press Esc to close it); tags show as tabs above the list — **All** is always first and selected by default, then one tab per tag (alphabetical, with counts) in a single row, each tab as wide as its own label, with a visible horizontal scrollbar (mouse wheel, trackpad, drag the bar or arrow keys; a faded edge shows where more tags are), and filtering by text works inside a tab. A row shows only the repository name and its tags; the drag handle (a full-row-height strip in the card's left padding), PR / Actions shortcuts and the tag / remove buttons appear on hover or keyboard focus. Unpinning (×) asks for confirmation first — it also drops the repository's tags (unpinning from the search or the Starred panel only asks when the repository has tags). Adding a repository while a tag tab is selected gives it that tag. **Reorder** by dragging a row's handle (⋮⋮) — or focus the handle and press ↑ / ↓; the order is saved. Handles are only shown on the **All** tab without a text filter.
 - **My open pull requests** — with merge status (Ready to merge / Conflicts / Behind base / Blocked), CI status and review status. When a PR is blocked on a review request it says who it waits on (e.g. *Awaiting Talkdesk/industries*); hover a chip for GitHub's own explanation. Click the **CI** chip to open a modal with every check (failed first, then needs-approval, running, passed, skipped), their durations, *Required* badges and links to the logs.
 - **Review requested** — what is on your plate as a reviewer: pull requests where you were asked **personally** (`user-review-requested`), plus pull requests you **already started reviewing** that are not approved yet (`reviewed-by:@me`, not yours). Requests that only reached you through a team (e.g. CODEOWNERS) are left out on purpose — in a large organization that is hundreds of pull requests. This card is a plain list (title, repository, author, age); merge/CI/review status is only shown for your own pull requests.
+- **Issues** — open issues that concern you: **assigned to you** first, then the ones **you opened** that are not assigned to you (issues that merely mention you are left out on purpose). Each row shows the repository, age, comment count, a relation chip and up to three labels (`+N` for the rest). The data comes from GitHub's `/issues?q=…` page, like the pull request lists.
+- **Starred** — the repositories you **starred on GitHub** (the latest page, 30, from your profile's Stars tab: description, language, star count, last update). This is *not* the Pinned list: a star is GitHub's bookmark, a pin is this dashboard's own shortcut. The pin button at the end of each row pins a starred repository to the sidebar (and shows when it already is).
+- **Contributions** — your contribution graph for the last year (the heat map from your profile, read from `/users/<you>/contributions`), the yearly total, and a few numbers: active days, current and longest streak, busiest day. Hover a day for its count.
 
 Empty and error states show an icon, a title and a short message (nothing to review, SSO hiding results, GitHub unreachable…).
 
-Layout: a fixed-width **sidebar** with your favorites (navigation, always visible) next to a **workspace** whose **tabs** hold the work queues — *My pull requests* and *Review requested*, each with a count badge (red when something waits for your review). The selected tab is remembered. Below 860 px the sidebar moves above the workspace. A new queue is one entry in `panels` (`dashboard/dashboard.ts`).
+Layout: a fixed-width **sidebar** with your pinned repositories (navigation, always visible) next to a **workspace** whose **tabs** hold the work queues — *My pull requests*, *Review requested*, *Issues*, *Starred* and *Contributions*. Count badges (red when something waits for your review) appear once a tab has been opened. The selected tab is remembered. **A panel requests its data only the first time it is shown** (the tab that is showing when the page opens, then each tab you open); closed tabs make no requests. **Settings → Dashboard → Panels** switches each panel on or off — with all of them off, the favorites use the whole width. Below 860 px the sidebar moves above the workspace. A new queue is one entry in `panels` (`dashboard/dashboard.ts`).
 
 The sidebar and the workspace share one height and scroll inside, so one long list never stretches the page; each queue shows at most 10 (review: 20) entries with a "Showing N of M" footer.
 
@@ -215,9 +218,12 @@ src/
     scheduler.ts       ← Web Worker-based timer (avoids background tab throttling)
     github.ts          ← Same-origin helpers: embedded page JSON, page_data JSON, SSO links
     pull-requests.ts   ← PR lists + CI / review / mergeability status
+    issues.ts          ← Open issues assigned to / created by me
+    contributions.ts   ← Contribution calendar of the signed-in user (+ streak stats)
     repo-search.ts     ← Repository search over organizations + the signed-in user
     organizations.ts   ← Which organizations to search (setting → GitHub's embedded list → account switcher → SSO list)
-    favorites.ts       ← Favorite repositories (GM storage)
+    favorites.ts       ← Pinned repositories + tags (GM storage)
+    starred.ts         ← Repositories starred on GitHub (profile Stars tab)
     sso.ts             ← Organizations whose SSO is not authorized
     storage-cleanup.ts ← 14-day pruning of per-run storage
     version-check.ts   ← Compare against latest userscript release asset; cache result
@@ -229,7 +235,7 @@ src/
     settings.ts        ← Header settings entry + settings dialog
     confirm.ts         ← Confirmation dialog for destructive actions
     ui.ts              ← Panel build, render, event binding, report rendering
-    dashboard/         ← Work dashboard: dashboard.ts (mount), pr-card, favorites-card, search-box, chips, sso-notice
+    dashboard/         ← Work dashboard: dashboard.ts (mount), pr-card, issue-panel, starred-panel, contributions-panel, panels, pin, favorites-card, search-box, chips, sso-notice
   utils/
     helpers.ts         ← ts(), esc(), formatDuration()
     url.ts             ← URL parsing + Deploy (PRD) page detection

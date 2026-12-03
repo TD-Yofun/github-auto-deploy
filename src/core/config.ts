@@ -7,10 +7,12 @@ export interface Config {
   /** Show the log-file hint in the run panel (logs are always persisted). */
   saveLog: boolean;
   panelVisible: boolean;
-  /** Replace the GitHub home page with the work dashboard (favorites, PRs, repository search). */
+  /** Replace the GitHub home page with the work dashboard (pinned repositories, work panels, repository search). */
   homeDashboard: boolean;
   /** Comma-separated organization logins for repository search; empty = detect automatically. */
   organizations: string;
+  /** Dashboard panels switched on or off by id; a panel that is absent is on. */
+  panels: Record<string, boolean>;
 }
 
 export const INTERVAL_MIN = 5;
@@ -23,12 +25,20 @@ const STORAGE_KEYS: Record<keyof Config, string> = {
   panelVisible: 'panel_visible',
   homeDashboard: 'home_dashboard',
   organizations: 'organizations',
+  panels: 'dashboard_panels',
 };
+
+export const isPanelEnabled = (panels: Record<string, boolean>, id: string): boolean => panels[id] !== false;
 
 export function normalizeInterval(value: unknown): number {
   const n = Math.round(Number(value));
   if (!Number.isFinite(n)) return INTERVAL_DEFAULT;
   return Math.min(INTERVAL_MAX, Math.max(INTERVAL_MIN, n));
+}
+
+function normalizePanels(value: unknown): Record<string, boolean> {
+  if (!value || typeof value !== 'object') return {};
+  return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([id, on]) => [id, on !== false]));
 }
 
 export function loadConfig(): Config {
@@ -38,6 +48,7 @@ export function loadConfig(): Config {
     panelVisible: GM_getValue(STORAGE_KEYS.panelVisible, true),
     homeDashboard: GM_getValue(STORAGE_KEYS.homeDashboard, true),
     organizations: String(GM_getValue(STORAGE_KEYS.organizations, '')),
+    panels: normalizePanels(GM_getValue(STORAGE_KEYS.panels, {})),
   };
 }
 

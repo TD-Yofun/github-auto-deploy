@@ -3,6 +3,12 @@
 #aad-tab,
 .aad-modal-overlay,
 #aad-dashboard {
+  // Contribution heat map: GitHub's own bucket colors when available, its defaults otherwise.
+  --aad-heat-0: var(--contribution-default-bgColor-0, #ebedf0);
+  --aad-heat-1: var(--contribution-default-bgColor-1, #9be9a8);
+  --aad-heat-2: var(--contribution-default-bgColor-2, #40c463);
+  --aad-heat-3: var(--contribution-default-bgColor-3, #30a14e);
+  --aad-heat-4: var(--contribution-default-bgColor-4, #216e39);
   --aad-bg: var(--bgColor-default, #fff);
   --aad-bg-inset: var(--bgColor-muted, #f6f8fa);
   --aad-bg-hover: var(--control-transparent-bgColor-hover, rgba(129, 139, 152, .12));

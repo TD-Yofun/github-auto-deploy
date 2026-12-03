@@ -2,7 +2,7 @@ import './preview.scss';
 import { injectStyles } from './ui/styles';
 import { initSettings, setUpdateRequired } from './ui/settings';
 import { buildUI } from './ui/ui';
-import { mountDashboard } from './ui/dashboard/dashboard';
+import { mountDashboard, updateDashboardPanels } from './ui/dashboard/dashboard';
 import { loadConfig } from './core/config';
 
 // Minimal Tampermonkey stand-ins so the real UI modules run in a plain browser.
@@ -88,6 +88,7 @@ const delay = <T>(value: T, ms = 250): Promise<T> => new Promise((resolve) => se
 globalThis.fetch = (async (input: RequestInfo | URL) => {
   const url = new URL(String(input), location.origin);
   const q = decodeURIComponent(url.searchParams.get('q') || '');
+  ((globalThis as { __fetched?: string[] }).__fetched ??= []).push(url.pathname); // lets a test see which panels asked for data
   if (failing && url.pathname === '/pulls/search') return delay(new Response('', { status: 500 }), 200);
   if (url.pathname === '/pulls/search') {
     // requested of me → 1 PR; reviews I started → the other one; ?many adds a long list of my own
@@ -99,6 +100,39 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
       pullsDashboardSurfaceContentRoute: { results, pageInfo: { totalCount: results.length } },
       pullsDashboardSurfaceLayoutRoute: ssoLayout,
     }));
+  }
+  if (url.searchParams.get('tab') === 'stars') {
+    const star = (repo: string, desc: string, lang: string, stars: string, days: number) => `<div class="col-12 d-block width-full"><h3><a href="/${repo}"><span class="text-normal">${repo.split('/')[0]} / </span>${repo.split('/')[1]}</a></h3><p class="d-inline-block col-9 color-fg-muted">${desc}</p><span itemprop="programmingLanguage">${lang}</span><a href="/${repo}/stargazers">${stars}</a><relative-time datetime="${new Date(Date.now() - days * 864e5).toISOString()}"></relative-time></div>`;
+    const rows = empty ? '' : [star('vitejs/vite', 'Next generation frontend tooling. It is fast!', 'TypeScript', '70,412', 1), star('anthropics/skills', 'Public repository for Agent Skills', 'Python', '3,023', 3), star('microsoft/playwright', 'Playwright is a framework for Web Testing and Automation.', 'TypeScript', '72,911', 9), star('Talkdesk/atlas-apps-configuration', 'Configuration of Atlas apps', 'TypeScript', '12', 20)].join('');
+    return delay(new Response(`<div id="user-starred-repos">${rows}</div>`, { status: 200 }), 300);
+  }
+  if (/^\/users\/[^/]+\/contributions$/.test(url.pathname)) {
+    // ~53 weeks ending today, a deterministic pseudo-random pattern (weekdays busier than weekends).
+    const end = new Date(); end.setUTCHours(0, 0, 0, 0);
+    const start = new Date(end); start.setUTCDate(start.getUTCDate() - 52 * 7 - end.getUTCDay());
+    let total = 0; let html = '<div class="js-yearly-contributions"><table><tbody>'; let tips = ''; let ix = 0;
+    for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1), ix++) {
+      const day = d.getUTCDay(); const seed = (d.getUTCDate() * 7 + d.getUTCMonth() * 13 + ix * 31) % 11;
+      const count = day === 0 || day === 6 ? (seed > 8 ? seed - 8 : 0) : seed > 4 ? seed * 2 - 7 : 0;
+      const level = count === 0 ? 0 : count < 3 ? 1 : count < 6 ? 2 : count < 10 ? 3 : 4; total += count;
+      const iso = d.toISOString().slice(0, 10);
+      html += `<td class="ContributionCalendar-day" data-date="${iso}" data-level="${level}" id="cd-${ix}"></td>`;
+      tips += `<tool-tip for="cd-${ix}">${count ? `${count} contribution${count === 1 ? '' : 's'}` : 'No contributions'} on ${iso}.</tool-tip>`;
+    }
+    return delay(new Response(`${html}</tbody></table>${tips}<h2>${total} contributions in the last year</h2></div>`, { status: 200 }), 300);
+  }
+  if (url.pathname === '/issues') {
+    const issue = (n: number, title: string, repo: string, labels: string[], comments: number) => ({
+      itemType: 'issue', permalink: `https://github.com/${repo}/issues/${n}`, repoNameWithOwner: repo, number: n, title, state: 'OPEN',
+      commentCount: comments, labels: labels.map((name) => ({ name })), updatedAt: new Date(Date.now() - n * 5 * 36e5).toISOString(),
+    });
+    const assigned = [issue(2210, 'Scheduler admin app loses filters after navigating back', 'Talkdesk/industries-scheduler-admin-app', ['bug', 'frontend', 'p1'], 4),
+      issue(871, 'Add graph-users:read scope to the payments app registration', 'Talkdesk/atlas-apps-configuration', ['config'], 0),
+      issue(95, 'Flaky e2e test: client profile search', 'Talkdesk/industries-e2e-playwright', ['test', 'flaky', 'ci', 'needs-triage', 'wontfix'], 12)];
+    const created = [issue(560, 'Document the release checklist', 'TD-Yofun/github-auto-deploy', [], 1)];
+    const wanted = /assignee:@me/.test(q) && !/-assignee/.test(q) ? assigned : created;
+    const results = sso ? (wanted === created ? created : []) : empty ? [] : wanted;
+    return delay(page({ issuesDashboardSurfaceContentRoute: { results, pageInfo: { totalCount: results.length } }, issuesDashboardSurfaceLayoutRoute: ssoLayout }), 250);
   }
   if (url.pathname === '/search') {
     const keyword = q.replace(/(?:org|user):\S+/g, '').trim().toLowerCase();
@@ -121,6 +155,9 @@ document.querySelector('.preview-header')!.setAttribute('data-preview', 'header'
 
 injectStyles();
 const config = loadConfig();
-initSettings(config, (key) => { if (key === 'homeDashboard') mountDashboard(config.homeDashboard, config.organizations); }, setUpdateRequired);
-mountDashboard(true, 'Talkdesk');
+initSettings(config, (key) => {
+  if (key === 'homeDashboard') mountDashboard(config.homeDashboard, config.organizations, config.panels);
+  if (key === 'panels') updateDashboardPanels(config.panels);
+}, setUpdateRequired);
+mountDashboard(true, 'Talkdesk', config.panels);
 if (params.has('panel')) buildUI('123456789', config);

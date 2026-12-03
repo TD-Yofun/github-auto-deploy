@@ -20,7 +20,7 @@
 - **看门狗自动刷新** —— 若 10 分钟无进展则自动 reload 页面，并基于 session 恢复监控
 - **跨刷新持久化** —— 通过 `wasRunning()` 检测，刷新后自动恢复计数器、事件时间线和日志
 - **日志始终持久化** —— 每个 run 的日志缓冲区跨刷新保留，可随时下载 `aad-run-<runId>.log`
-- **工作面板** —— 用常用仓库、我的 Open PR（合并 / CI / Review 状态）、需要我 Review 的 PR 和组织仓库搜索替换 GitHub 首页；支持识别 SSO 未授权
+- **工作面板** —— 用固定仓库（Pinned）、我的 Open PR（合并 / CI / Review 状态）、需要我 Review 的 PR 和组织仓库搜索替换 GitHub 首页；支持识别 SSO 未授权
 - **组织仓库搜索** —— 在 `github.com/` 首页加载你所属的组织，并按关键词搜索组织仓库；结果点击后在新标签页打开
 - **bfcache 安全** —— 通过 `pageshow.persisted` 在浏览器前进/后退后重新初始化面板
 - **全局错误捕获** —— `window.error` 和 `unhandledrejection` 会输出到面板日志
@@ -92,14 +92,17 @@ GitHub 顶部 header 图标区（Issues / Pull requests / Inbox 旁）新增了�
 
 在 `github.com/` 首页，脚本用工作面板替换 GitHub 原生首页内容（只是隐藏：在设置里关闭 **Work dashboard** 即可恢复原页面）：
 
-- **搜索框** —— 聚焦后输入即可同时搜索组织内的仓库**和你个人账号下的仓库**（当前登录用户从页面读取，无需配置），结果以悬浮框显示；↑/↓ 选择、Enter 打开、☆ 加入常用仓库。组织会自动识别（先读 GitHub 首页内嵌的组织列表，再读账号切换器，最后是待授权 SSO 的组织），也可在 **设置 → Dashboard → Organizations** 中指定。
-- **常用仓库** —— 我自己的收藏列表（存于 Tampermonkey 存储，与 GitHub 自带的收藏无关），带 PRs / Actions 快捷链接。在搜索结果里点 ☆ 添加，或输入 `owner/repo`（或粘贴仓库 URL）后按 Enter 添加；输入即过滤。**标签**：点每行的标签按钮会弹出一个小浮层来给仓库打标签（输入后回车，或点选已有标签；点击浮层以外任何位置或按 Esc 关闭）；标签会以标签页形式显示在列表上方——**All 永远是第一个且默认选中**，后面是每个标签一页（按字母序，带数量），排成一行、每个标签按自身文字宽度显示，下方有可见的横向滚动条（鼠标滚轮、触控板或方向键；渐隐的边缘提示还有更多标签），标签页内仍可文字筛选；每一行默认只显示仓库名和标签，拖拽手柄（位于卡片左内边距、占满整行高度）、PRs / Actions 快捷入口和标签 / 删除按钮在悬停或键盘聚焦时才出现；点 × 移除常用仓库会先弹框确认（移除时其标签也会一并删除；在搜索里取消 ☆ 只有该仓库带标签时才确认）。在某个标签页下新增仓库会自动带上该标签。**手动排序**：拖动每行左侧的手柄（⋮⋮），或聚焦手柄后按 ↑ / ↓，顺序会被保存；手柄只在 **All** 页且没有筛选词时显示。
+- **搜索框** —— 聚焦后输入即可同时搜索组织内的仓库**和你个人账号下的仓库**（当前登录用户从页面读取，无需配置），结果以悬浮框显示；↑/↓ 选择、Enter 打开、图钉 📌 固定到 Pinned 列表。组织会自动识别（先读 GitHub 首页内嵌的组织列表，再读账号切换器，最后是待授权 SSO 的组织），也可在 **设置 → Dashboard → Organizations** 中指定。
+- **Pinned repositories（固定仓库）** —— 本脚本自己的列表（存于 Tampermonkey 存储，与 GitHub 的 star 无关，所以用图钉 📌 而不是 ☆），带 PRs / Actions 快捷链接。在搜索结果里点图钉添加，或输入 `owner/repo`（或粘贴仓库 URL）后按 Enter 添加；输入即过滤。**标签**：点每行的标签按钮会弹出一个小浮层来给仓库打标签（输入后回车，或点选已有标签；点击浮层以外任何位置或按 Esc 关闭）；标签会以标签页形式显示在列表上方——**All 永远是第一个且默认选中**，后面是每个标签一页（按字母序，带数量），排成一行、每个标签按自身文字宽度显示，下方有可见的横向滚动条（鼠标滚轮、触控板或方向键；渐隐的边缘提示还有更多标签），标签页内仍可文字筛选；每一行默认只显示仓库名和标签，拖拽手柄（位于卡片左内边距、占满整行高度）、PRs / Actions 快捷入口和标签 / 删除按钮在悬停或键盘聚焦时才出现；点 × 取消固定会先弹框确认（取消时其标签也会一并删除；在搜索或 Starred 面板里取消图钉只有该仓库带标签时才确认）。在某个标签页下新增仓库会自动带上该标签。**手动排序**：拖动每行左侧的手柄（⋮⋮），或聚焦手柄后按 ↑ / ↓，顺序会被保存；手柄只在 **All** 页且没有筛选词时显示。
 - **我的 Open PR** —— 带合并状态（可合并 / 冲突 / 落后 / 被阻止）、CI 状态和 Review 状态。如果因为等待 review 而被阻止，会直接写明在等谁（例如 *Awaiting Talkdesk/industries*）；悬停标签可看 GitHub 的原始说明。点击 **CI** 标签会弹出 modal，列出全部检查项（失败的在前，其次是需要审批、运行中、通过、跳过），含耗时、*Required* 标记和日志链接。
 - **需要我 Review 的 PR** —— 只显示和你个人相关的 review：**点名我的请求**（`user-review-requested`），加上**我已经开始 review、还没整体通过的 PR**（`reviewed-by:@me`，不含我自己的 PR）。只是通过团队（如 CODEOWNERS）间接到达我的请求被有意排除——在大型组织里那会是几百条。该卡片只是简单列表（标题、仓库、作者、时间），合并 / CI / Review 状态只在我自己的 PR 上显示。
+- **Issues** —— 和你相关的 open 状态 issue：**指派给你的**排在前面，其后是**你创建且未指派给你的**（只是 @ 提到你的 issue 会被有意排除）。每行显示仓库、时间、评论数、关系标记和最多 3 个标签（其余显示 `+N`）。数据来自 GitHub 的 `/issues?q=…` 页面，与 PR 列表同源。
+- **Starred** —— 你在 **GitHub 上 star 的仓库**（最近一页共 30 个，来自个人页的 Stars 标签：描述、语言、star 数、最近更新）。它**不是** Pinned 列表：star 是 GitHub 的书签，pin 是本面板自己的快捷入口。每行末尾的图钉按钮可把该仓库固定到侧栏（已固定时会高亮）。
+- **Contributions** —— 你近一年的贡献图（个人页上的那张热力图，读取自 `/users/<你>/contributions`）、年度总数，以及活跃天数、当前/最长连续天数、最活跃的一天。鼠标悬停某一天可看到当天数量。
 
 空状态和错误状态统一显示「图标 + 标题 + 说明」（无需 review、SSO 隐藏了结果、GitHub 无法访问等）。
 
-布局：左侧是固定宽度的**侧栏**（常用仓库，作为导航始终可见），右侧是**工作区**，用**标签页**承载待办队列——*My pull requests* 和 *Review requested*，每个标签带数量徽标（有待你 review 的会标红）。选中的标签会被记住。宽度低于 860px 时侧栏移到工作区上方。新增队列只需在 `dashboard/dashboard.ts` 的 `panels` 里加一项。
+布局：左侧是固定宽度的**侧栏**（Pinned 固定仓库，作为导航始终可见），右侧是**工作区**，用**标签页**承载待办队列——*My pull requests*、*Review requested*、*Issues*、*Starred* 和 *Contributions*。数量徽标（有待你 review 的会标红）在该标签被打开过之后才出现。选中的标签会被记住。**面板只在第一次显示时才请求数据**（页面打开时正在显示的那个标签，以及之后你点开的每个标签），没打开过的标签不发任何请求。**设置 → Dashboard → Panels** 可单独开关每个面板——全部关闭时收藏夹占满整行。宽度低于 860px 时侧栏移到工作区上方。新增队列只需在 `dashboard/dashboard.ts` 的 `panels` 里加一项。
 
 侧栏和工作区等高，内容过长时在内部滚动，不会把页面撑长；每个队列最多显示 10 条（review 20 条），底部有 "Showing N of M" 说明。
 
@@ -212,10 +215,13 @@ src/
     session.ts         ← 跨刷新的 session 持久化
     scheduler.ts       ← 基于 Web Worker 的定时器（规避后台标签页节流）
     pull-requests.ts   ← 基于已登录 GitHub HTML 的 PR 查询
+    issues.ts          ← 指派给我 / 我创建的 open issue
+    contributions.ts   ← 当前用户的贡献日历（及连续天数统计）
     github.ts          ← 同源请求工具：页面内嵌 JSON、page_data JSON、SSO 链接
     repo-search.ts     ← 组织仓库搜索
     organizations.ts   ← 搜索哪些组织（设置 → GitHub 内嵌列表 → 账号切换器 → SSO 列表）
-    favorites.ts       ← 常用仓库（GM 存储）
+    favorites.ts       ← 固定仓库 + 标签（GM 存储）
+    starred.ts         ← 我在 GitHub 上 star 的仓库（个人页 Stars 标签）
     sso.ts             ← 未授权 SSO 的组织
     storage-cleanup.ts ← 14 天清理 run 级存储
     version-check.ts   ← 与最新 GitHub Release 比对，结果缓存
@@ -227,7 +233,7 @@ src/
     settings.ts        ← 顶部设置入口 + 设置对话框
     confirm.ts         ← 危险操作的确认弹框
     ui.ts              ← 面板构建、渲染、事件绑定、报告渲染
-    dashboard/         ← 工作面板：dashboard.ts（挂载）、pr-card、favorites-card、search-box、chips、sso-notice
+    dashboard/         ← 工作面板：dashboard.ts（挂载）、pr-card、issue-panel、starred-panel、contributions-panel、panels、pin、favorites-card、search-box、chips、sso-notice
   utils/
     helpers.ts         ← ts()、esc()、formatDuration()
     url.ts             ← URL 解析 + Deploy (PRD) 页面检测
