@@ -121,35 +121,65 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
   &.is-attention { color: #fff; background: var(--aad-danger); }
 }
 /* ── Contributions heat map ───────────────────────────── */
-.aad-heat-scroll { overflow-x: auto; padding: 4px 0 6px; &::-webkit-scrollbar { height: 6px; } &::-webkit-scrollbar-thumb { background: var(--aad-border); border-radius: 3px; } }
-.aad-heat { position: relative; width: max-content; padding-left: 30px; }
-.aad-heat-months { position: relative; height: 16px; margin-bottom: 2px; color: var(--aad-fg-muted); font-size: 11px; span { position: absolute; top: 0; } }
-.aad-heat-main { position: relative; }
-.aad-heat-weekdays {
-  position: absolute;
-  top: 0;
-  left: -30px;
+// A long pinned list shouldn't stretch the calendar card.
+.aad-work:has(#aad-wp-contributions:not([hidden])) { align-self: start; }
+#aad-wp-contributions {
+  .aad-panel-bar { padding: 12px 16px 6px; }
+  .aad-hint { color: var(--aad-fg); font-size: 14px; font-weight: 500; }
+  .aad-card-actions { flex: none; }
+  .aad-panel-body { container-type: inline-size; padding-bottom: 16px; }
+}
+.aad-heat-scroll {
+  // Anchor overflow to the latest week, including on resize or when returning to a hidden tab.
+  direction: rtl;
+  overflow-x: auto;
+  padding: 4px 0 6px;
+  &::-webkit-scrollbar { height: 6px; }
+  &::-webkit-scrollbar-thumb { background: var(--aad-border); border-radius: 3px; }
+}
+.aad-heat {
+  direction: ltr;
+  --gap: 3px;
+  --min-cell: 11px;
+  --axis: 32px;
+  --month-height: 21px;
   display: grid;
-  grid-template-rows: repeat(7, var(--cell));
-  gap: var(--gap);
+  grid-template-columns: var(--axis) minmax(0, 1fr);
+  min-width: calc(var(--axis) + var(--weeks) * (var(--min-cell) + var(--gap)) - var(--gap));
   color: var(--aad-fg-muted);
   font-size: 11px;
-  line-height: var(--cell);
+}
+@container (max-width: 770px) {
+  .aad-heat { --gap: 2px; --min-cell: 10px; }
+}
+.aad-heat-months, .aad-heat-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--gap);
+}
+.aad-heat-months { height: var(--month-height); }
+.aad-heat-weekdays {
+  position: sticky;
+  left: 0;
+  padding-top: var(--month-height);
+  background: var(--aad-bg);
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: center;
+  line-height: 1;
   span:nth-child(1) { grid-row: 2; }
   span:nth-child(2) { grid-row: 4; }
   span:nth-child(3) { grid-row: 6; }
 }
 .aad-heat-grid {
-  display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(7, var(--cell));
-  grid-auto-columns: var(--cell);
-  gap: var(--gap);
+  grid-template-rows: repeat(7, 1fr);
 }
 .aad-heat-cell {
   display: block;
-  width: var(--cell, 11px);
-  height: var(--cell, 11px);
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 2px;
   background: var(--aad-heat-0);
   outline: 1px solid rgba(31, 35, 40, .06);
@@ -160,17 +190,27 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
   &[data-level="3"] { background: var(--aad-heat-3); }
   &[data-level="4"] { background: var(--aad-heat-4); }
 }
-.aad-heat-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; color: var(--aad-fg-muted); font-size: 11px; .aad-heat-cell { --cell: 11px; } }
-.aad-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+.aad-heat-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; color: var(--aad-fg-muted); font-size: 11px; .aad-heat-cell { width: 11px; } }
+.aad-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@container (max-width: 660px) {
+  .aad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .aad-stat {
   display: flex;
   flex-direction: column;
   padding: 10px 12px;
+  overflow-wrap: anywhere;
   border: 1px solid var(--aad-border-muted);
   border-radius: 8px;
   background: var(--aad-bg-inset);
   strong { font-size: 16px; line-height: 1.3; }
-  span { color: var(--aad-fg-muted); font-size: 12px; }
+  span { color: var(--aad-fg-muted); font-size: 12px; text-wrap: balance; }
+}
+@container (max-width: 360px) {
+  .aad-stat {
+    padding: 8px;
+    strong { font-size: 14px; }
+  }
 }
 
 .aad-work-panels { display: flex; flex: 1; flex-direction: column; min-height: 0; }

@@ -15,6 +15,12 @@ export class LoginRequiredError extends Error {
   }
 }
 
+export class GitHubPageFormatError extends Error {
+  constructor() {
+    super('Unexpected GitHub page format');
+  }
+}
+
 function assertOk(response: Response): void {
   if (new URL(response.url, location.origin).pathname === '/login') throw new LoginRequiredError();
   if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}`);
@@ -26,8 +32,15 @@ export async function fetchEmbeddedPayload<T>(path: string): Promise<T> {
   assertOk(response);
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
   const raw = doc.querySelector('script[data-target="react-app.embeddedData"]')?.textContent;
-  if (!raw) throw new Error('Unexpected GitHub page format');
-  return (JSON.parse(raw) as { payload: T }).payload;
+  if (!raw) throw new GitHubPageFormatError();
+  let data: { payload?: T };
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new GitHubPageFormatError();
+  }
+  if (data?.payload == null) throw new GitHubPageFormatError();
+  return data.payload;
 }
 
 /** Fetch an HTML fragment (e.g. the contribution graph) and parse it. */

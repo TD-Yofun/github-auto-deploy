@@ -20,6 +20,7 @@ type State =
   | { kind: 'ready'; items: Issue[]; total: number };
 
 const MAX_LABELS = 3;
+const attr = (value: string): string => esc(value).replace(/"/g, '&quot;');
 
 export function createIssuePanel(options: Options = {}): CardController {
   const el = document.createElement('div');
@@ -28,12 +29,14 @@ export function createIssuePanel(options: Options = {}): CardController {
   let generation = 0;
 
   const rowHtml = (issue: Issue): string => {
+    const age = timeAgo(issue.updatedAt || issue.createdAt || '');
+    const timestamp = age ? ` · ${issue.updatedAt ? 'updated' : 'opened'} ${age}` : '';
     const labels = issue.labels.slice(0, MAX_LABELS).map((l) => `<span class="aad-chip aad-chip--muted">${esc(l)}</span>`).join('');
-    const more = issue.labels.length > MAX_LABELS ? `<span class="aad-chip aad-chip--muted" title="${esc(issue.labels.slice(MAX_LABELS).join(', '))}">+${issue.labels.length - MAX_LABELS}</span>` : '';
+    const more = issue.labels.length > MAX_LABELS ? `<span class="aad-chip aad-chip--muted" title="${attr(issue.labels.slice(MAX_LABELS).join(', '))}">+${issue.labels.length - MAX_LABELS}</span>` : '';
     return `<li class="aad-pr-row">
       <span class="aad-row-icon aad-row-icon--open" title="Open issue">${ICON_ISSUE}</span>
-      <a class="aad-pr-title" href="${esc(issue.url)}" title="${esc(issue.title)}" target="_blank" rel="noopener">${esc(issue.title)}</a>
-      <div class="aad-pr-meta">${esc(issue.owner)}/${esc(issue.repo)} #${esc(issue.number)} · ${esc(timeAgo(issue.updatedAt))}${issue.comments ? ` · ${issue.comments} ${issue.comments === 1 ? 'comment' : 'comments'}` : ''}</div>
+      <a class="aad-pr-title" href="${attr(issue.url)}" title="${attr(issue.title)}" target="_blank" rel="noopener">${esc(issue.title)}</a>
+      <div class="aad-pr-meta">${esc(issue.owner)}/${esc(issue.repo)} #${esc(issue.number)}${timestamp}${issue.comments ? ` · ${issue.comments} ${issue.comments === 1 ? 'comment' : 'comments'}` : ''}</div>
       <div class="aad-chips"><span class="aad-chip aad-chip--${issue.relation === 'assigned' ? 'attention' : 'muted'}">${issue.relation === 'assigned' ? 'Assigned to you' : 'Created by you'}</span>${labels}${more}</div>
     </li>`;
   };

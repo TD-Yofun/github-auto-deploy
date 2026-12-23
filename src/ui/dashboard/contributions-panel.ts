@@ -21,9 +21,6 @@ const fmt = (date: string): string =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const plural = (n: number, word: string): string => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 
-const CELL = 11;
-const GAP = 3;
-
 /** Weeks run Sunday → Saturday, one grid column each; leading blanks align the first day. */
 function heatMap(days: ContributionDay[]): string {
   const lead = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
@@ -45,13 +42,13 @@ function heatMap(days: ContributionDay[]): string {
   });
   const labels = marks
     .filter((m, i) => i === marks.length - 1 ? m.column <= weeks - 2 : marks[i + 1].column - m.column >= 3)
-    .map((m) => `<span style="left:${m.column * (CELL + GAP)}px">${m.text}</span>`);
+    .map((m) => `<span style="grid-column:${m.column + 1} / span 2">${m.text}</span>`);
 
-  return `<div class="aad-heat-scroll" data-scroll>
-    <div class="aad-heat" style="--cell:${CELL}px;--gap:${GAP}px;--weeks:${weeks}">
-      <div class="aad-heat-months" aria-hidden="true">${labels.join('')}</div>
+  return `<div class="aad-heat-scroll">
+    <div class="aad-heat" style="--weeks:${weeks}">
+      <div class="aad-heat-weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
       <div class="aad-heat-main">
-        <div class="aad-heat-weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+        <div class="aad-heat-months" aria-hidden="true">${labels.join('')}</div>
         <div class="aad-heat-grid" role="img" aria-label="Contribution calendar for the last year">${blanks}${cells}</div>
       </div>
     </div>
@@ -97,9 +94,6 @@ export function createContributionsPanel(): CardController {
         <button type="button" class="aad-icon-btn" data-refresh title="Refresh" aria-label="Refresh contributions" ${state.kind === 'loading' ? 'disabled' : ''}>↻</button>
       </span>
     </div><div class="aad-panel-body">${body()}</div>`;
-    // The newest weeks are on the right: start there when the graph is wider than the panel.
-    const scroll = el.querySelector<HTMLElement>('[data-scroll]');
-    if (scroll) scroll.scrollLeft = scroll.scrollWidth;
   }
 
   async function refresh(): Promise<void> {
@@ -117,8 +111,6 @@ export function createContributionsPanel(): CardController {
       state = { kind: 'error', message: (error as Error).message || 'Unable to load contributions', signIn: error instanceof LoginRequiredError };
     }
     render();
-    // The scroll area only has a width once it is laid out (and visible).
-    requestAnimationFrame(() => { const scroll = el.querySelector<HTMLElement>('[data-scroll]'); if (scroll) scroll.scrollLeft = scroll.scrollWidth; });
   }
 
   el.addEventListener('click', (event) => {

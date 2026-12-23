@@ -121,7 +121,10 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
     }
     return delay(new Response(`${html}</tbody></table>${tips}<h2>${total} contributions in the last year</h2></div>`, { status: 200 }), 300);
   }
-  if (url.pathname === '/issues') {
+  const issueSearch = url.pathname === '/search' && url.searchParams.get('type') === 'issues';
+  if (url.pathname === '/issues' || issueSearch) {
+    // ?issue-search simulates a dashboard page with no embedded data.
+    if (!issueSearch && params.has('issue-search')) return delay(new Response('<main></main>'));
     const issue = (n: number, title: string, repo: string, labels: string[], comments: number) => ({
       itemType: 'issue', permalink: `https://github.com/${repo}/issues/${n}`, repoNameWithOwner: repo, number: n, title, state: 'OPEN',
       commentCount: comments, labels: labels.map((name) => ({ name })), updatedAt: new Date(Date.now() - n * 5 * 36e5).toISOString(),
@@ -130,10 +133,20 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
       issue(871, 'Add graph-users:read scope to the payments app registration', 'Talkdesk/atlas-apps-configuration', ['config'], 0),
       issue(95, 'Flaky e2e test: client profile search', 'Talkdesk/industries-e2e-playwright', ['test', 'flaky', 'ci', 'needs-triage', 'wontfix'], 12)];
     const created = [issue(560, 'Document the release checklist', 'TD-Yofun/github-auto-deploy', [], 1)];
-    const wanted = /assignee:@me/.test(q) && !/-assignee/.test(q) ? assigned : created;
+    const wanted = q.includes('author:') ? created : assigned;
     const results = sso ? (wanted === created ? created : []) : empty ? [] : wanted;
     return delay(page({ issuesDashboardSurfaceContentRoute: { results, pageInfo: { totalCount: results.length } }, issuesDashboardSurfaceLayoutRoute: ssoLayout }), 250);
   }
+    if (issueSearch) {
+      const hits = results.map((r) => {
+        const [owner_login, name] = r.repoNameWithOwner.split('/');
+        return {
+          repo: { repository: { owner_login, name } }, number: r.number, hl_title: r.title,
+          labels: r.labels.map((l) => l.name), num_comments: r.commentCount, created: r.updatedAt,
+        };
+      });
+      return delay(page({ blackbirdSearchRoute: { type: 'issues', logged_in: true, results: hits, result_count: hits.length } }));
+    }
   if (url.pathname === '/search') {
     const keyword = q.replace(/(?:org|user):\S+/g, '').trim().toLowerCase();
     const owners = [...q.matchAll(/(?:org|user):(\S+)/g)].map((m) => m[1].toLowerCase());
