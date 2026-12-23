@@ -1,0 +1,62 @@
+{
+  "name": "春节 · Spring Festival",
+  "colors": {
+    "header": ["#fff5e6", "#38141c"],
+    "header-text": ["#642421", "#ffebce"],
+    "header-muted": ["#78433b", "#e7bfad"],
+    "header-border": ["#e6c9a7", "#774044"],
+    "header-hover": ["#fbe4cd", "#5c222b"],
+    "navigation": ["#fcebd8", "#481a24"],
+    "highlight": ["#ad261d", "#ffce72"],
+    "settings": ["#ffebc4", "#612328"],
+    "settings-border": ["#d79e49", "#b1764a"],
+    "settings-hover": ["#ffda9e", "#802c2a"],
+    "accent": ["#ae261d", "#ffb779"],
+    "muted": ["#fff8ee", "#2d1c23"],
+    "border": ["#ead1b8", "#654039"],
+    "border-muted": ["#f2e0d0", "#4b3032"],
+    "text": ["#432424", "#ffefdf"],
+    "text-muted": ["#75504a", "#dec1b3"],
+    "primary": ["#bb2a21", "#a92922"],
+    "primary-hover": ["#982018", "#c93a2a"],
+    "hover": ["#fbe6d6", "#52272a"],
+    "heat-0": ["#f7efe5", "#38262b"],
+    "heat-1": ["#ffcf95", "#87342a"],
+    "heat-2": ["#fa9059", "#d84a2b"],
+    "heat-3": ["#e3492a", "#ff8b3a"],
+    "heat-4": ["#a4161b", "#ffda7c"],
+    "sky": ["#f9dfc8", "#270f24"],
+    "sky-mid": ["#ffecd2", "#522039"],
+    "horizon": ["#ffd69b", "#a63437"],
+    "haze": ["#ffeecc", "#ef7642"],
+    "sun": ["#fa6540", "#ffdb8f"],
+    "cloud": ["#fffbdf", "#ffc06c"],
+    "spark": ["#e35b27", "#ffdc75"],
+    "distant": ["#f9bc86", "#ae3c37"],
+    "middle": ["#f29263", "#892837"],
+    "near": ["#cd593b", "#5b1930"],
+    "birds": ["#8e3224", "#ffda8c"],
+    "particle": ["#d83140", "#ffac96"]
+  },
+  "scene": "lantern-fair.svg",
+  "artwork": {
+    "logo": "lion.svg",
+    "garland": "lanterns.svg",
+    "decoration": "hongbao.svg",
+    "vignette": "pavilion.svg",
+    "corner": "plum.svg"
+  },
+  "effects": {
+    "lanterns": { "name": "Red lanterns", "description": "Lanterns and a 福 charm in the header." },
+    "fireworks": { "name": "Fireworks", "description": "Gold and crimson bursts over the riverside." }
+  },
+  "particles": {
+    "name": "Plum blossoms",
+    "coverage": "Petal coverage",
+    "shapes": ["petal.svg", "blossom.svg", "petal.svg"],
+    "count": { "light": 40, "medium": 78, "heavy": 125 },
+    "sizePx": [7, 19],
+    "fallPxPerSecond": [14, 54],
+    "windPxPerSecond": { "off": 0, "gentle": 15, "gusty": 40, "strong": 84 }
+  }
+}

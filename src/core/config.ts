@@ -3,17 +3,19 @@
  */
 import { themeChoices, type Theme } from '../themes';
 
-type Snow = NonNullable<Theme['snow']>;
-export type Snowfall = 'off' | keyof Snow['count'];
-export type Wind = keyof Snow['windPxPerSecond'];
+type Particles = NonNullable<Theme['particles']>;
+export interface ThemeSettings {
+  motion: boolean;
+  density: 'off' | keyof Particles['count'];
+  wind: keyof Particles['windPxPerSecond'];
+  windDirection: 'left' | 'right';
+  area: 'full' | 'edges';
+  hiddenEffects: string[];
+}
 
 export interface Config {
   theme: string;
-  themeMotion: boolean;
-  snowfall: Snowfall;
-  wind: Wind;
-  windDirection: 'left' | 'right';
-  snowArea: 'full' | 'edges';
+  themeSettings: ThemeSettings;
   /** Fallback poll interval (seconds) while monitoring a run. */
   interval: number;
   /** Show the log-file hint in the run panel (logs are always persisted). */
@@ -31,13 +33,8 @@ export const INTERVAL_MIN = 5;
 export const INTERVAL_MAX = 300;
 export const INTERVAL_DEFAULT = 15;
 
-const STORAGE_KEYS: Record<keyof Config, string> = {
+const STORAGE_KEYS: Record<Exclude<keyof Config, 'themeSettings'>, string> = {
   theme: 'appearance_theme',
-  themeMotion: 'appearance_motion',
-  snowfall: 'appearance_snowfall',
-  wind: 'appearance_wind',
-  windDirection: 'appearance_wind_direction',
-  snowArea: 'appearance_snow_area',
   interval: 'interval',
   saveLog: 'save_log',
   panelVisible: 'panel_visible',
@@ -59,17 +56,38 @@ function normalizePanels(value: unknown): Record<string, boolean> {
   return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([id, on]) => [id, on !== false]));
 }
 
-export function loadConfig(): Config {
-  const theme = GM_getValue<unknown>(STORAGE_KEYS.theme, 'december');
-  const snowfall = GM_getValue<unknown>(STORAGE_KEYS.snowfall, 'light');
-  const wind = GM_getValue<unknown>(STORAGE_KEYS.wind, 'gusty');
+// Scheduled choices and their year-round counterparts share one profile.
+// Only Christmas inherits the original global snow and animation preferences.
+export function loadThemeSettings(choice: string): ThemeSettings {
+  const entry = themeChoices.get(choice);
+  const id = entry?.id;
+  const legacy = id === 'christmas';
+  const saved = id ? GM_getValue<Partial<ThemeSettings>>(`appearance_settings_${id}`, {}) : {};
+  const old = (key: string) => legacy ? GM_getValue<unknown>(`appearance_${key}`) : undefined;
+  const density = saved?.density ?? old('snowfall');
+  const wind = saved?.wind ?? old('wind');
   return {
-    windDirection: GM_getValue<unknown>(STORAGE_KEYS.windDirection, 'right') === 'left' ? 'left' : 'right',
+    motion: (saved?.motion ?? old('motion')) !== false,
+    density: density === 'off' || density === 'medium' || density === 'heavy' ? density : 'light',
     wind: wind === 'off' || wind === 'gentle' || wind === 'strong' ? wind : 'gusty',
-    snowArea: GM_getValue<unknown>(STORAGE_KEYS.snowArea, 'full') === 'edges' ? 'edges' : 'full',
-    snowfall: snowfall === 'off' || snowfall === 'medium' || snowfall === 'heavy' ? snowfall : 'light',
-    theme: typeof theme === 'string' && (theme === 'github' || themeChoices.has(theme)) ? theme : 'december',
-    themeMotion: GM_getValue(STORAGE_KEYS.themeMotion, true),
+    windDirection: (saved?.windDirection ?? old('wind_direction')) === 'left' ? 'left' : 'right',
+    area: (saved?.area ?? old('snow_area')) === 'edges' ? 'edges' : 'full',
+    hiddenEffects: Object.keys(entry?.theme.effects ?? {}).filter(key =>
+      Array.isArray(saved?.hiddenEffects) && saved.hiddenEffects.includes(key)),
+  };
+}
+
+export function saveThemeSettings(config: Config): void {
+  const id = themeChoices.get(config.theme)?.id;
+  if (id) GM_setValue(`appearance_settings_${id}`, config.themeSettings);
+}
+
+export function loadConfig(): Config {
+  const value = GM_getValue<unknown>(STORAGE_KEYS.theme, 'december');
+  const theme = typeof value === 'string' && (value === 'github' || themeChoices.has(value)) ? value : 'december';
+  return {
+    theme,
+    themeSettings: loadThemeSettings(theme),
     interval: normalizeInterval(GM_getValue(STORAGE_KEYS.interval, INTERVAL_DEFAULT)),
     saveLog: GM_getValue(STORAGE_KEYS.saveLog, false),
     panelVisible: GM_getValue(STORAGE_KEYS.panelVisible, true),
@@ -79,6 +97,6 @@ export function loadConfig(): Config {
   };
 }
 
-export function saveConfigField<K extends keyof Config>(key: K, value: Config[K]): void {
+export function saveConfigField<K extends keyof typeof STORAGE_KEYS>(key: K, value: Config[K]): void {
   GM_setValue(STORAGE_KEYS[key], value);
 }

@@ -2,7 +2,7 @@
  * Settings — a header entry on every GitHub page that opens a configuration dialog.
  * Changes are applied immediately (no Save button), matching GitHub's own toggles.
  */
-import { INTERVAL_MAX, INTERVAL_MIN, isPanelEnabled, normalizeInterval, saveConfigField, type Config } from '../core/config';
+import { INTERVAL_MAX, INTERVAL_MIN, isPanelEnabled, loadThemeSettings, normalizeInterval, saveConfigField, saveThemeSettings, type Config } from '../core/config';
 import { themeChoices } from '../themes';
 import { parseOrganizations } from '../core/organizations';
 import { checkLatestVersion, getCurrentVersion, type VersionCheckResult } from '../core/version-check';
@@ -121,6 +121,104 @@ function toggleRow(id: string, label: string, description: string, checked: bool
   </div>`;
 }
 
+function renderThemeOptions(container: HTMLElement): void {
+  const theme = themeChoices.get(config.theme)?.theme;
+  container.replaceChildren();
+  if (!theme) return;
+  const settings = config.themeSettings;
+  const effects = Object.entries(theme.effects ?? {});
+  const particles = theme.particles;
+  container.innerHTML = [
+    toggleRow('aad-st-motion', 'Holiday animations', 'Respects reduced motion on your device.', settings.motion),
+    ...effects.map(([key, effect], i) => toggleRow(`aad-st-effect-${i}`, esc(effect.name), esc(effect.description), !settings.hiddenEffects.includes(key))),
+    particles ? `
+      <div class="aad-st-row">
+        <div class="aad-st-label">
+          <label for="aad-st-density">${esc(particles.name)}</label>
+          <p>Choose the density or turn this effect off.</p>
+        </div>
+        <div class="aad-st-control">
+          <select id="aad-st-density">
+            <option value="off">Off</option>
+            <option value="light">Light</option>
+            <option value="medium">Medium</option>
+            <option value="heavy">Heavy</option>
+          </select>
+        </div>
+      </div>
+      <div class="aad-st-row">
+        <div class="aad-st-label">
+          <label for="aad-st-wind">Wind</label>
+          <p>Choose Off for a vertical fall.</p>
+        </div>
+        <div class="aad-st-control">
+          <select id="aad-st-wind">
+            <option value="off">Off</option>
+            <option value="gentle">Gentle</option>
+            <option value="gusty">Gusty</option>
+            <option value="strong">Strong</option>
+          </select>
+          <select id="aad-st-windDirection" aria-label="Wind direction">
+            <option value="right">To the right</option>
+            <option value="left">To the left</option>
+          </select>
+        </div>
+      </div>
+      <div class="aad-st-row">
+        <div class="aad-st-label">
+          <label for="aad-st-area">${esc(particles.coverage)}</label>
+          <p>Always behind the page content.</p>
+        </div>
+        <div class="aad-st-control">
+          <select id="aad-st-area">
+            <option value="full">Full screen</option>
+            <option value="edges">Edges only</option>
+          </select>
+        </div>
+      </div>` : '',
+  ].join('');
+
+  const sync = () => {
+    for (const select of container.querySelectorAll('select')) {
+      select.disabled = !settings.motion ||
+        (select.id !== 'aad-st-density' && settings.density === 'off') ||
+        (select.id === 'aad-st-windDirection' && settings.wind === 'off');
+    }
+  };
+  const save = () => {
+    sync();
+    saveThemeSettings(config);
+    onChange('themeSettings');
+  };
+  const motion = container.querySelector<HTMLInputElement>('#aad-st-motion')!;
+  motion.onchange = () => {
+    settings.motion = motion.checked;
+    save();
+  };
+  effects.forEach(([key], i) => {
+    const input = container.querySelector<HTMLInputElement>(`#aad-st-effect-${i}`)!;
+    input.onchange = () => {
+      if (input.checked) settings.hiddenEffects = settings.hiddenEffects.filter(id => id !== key);
+      else settings.hiddenEffects.push(key);
+      save();
+    };
+  });
+  if (!particles) return;
+  const bind = <K extends 'density' | 'wind' | 'windDirection' | 'area'>(key: K) => {
+    const select = container.querySelector<HTMLSelectElement>(`#aad-st-${key}`)!;
+    select.value = settings[key];
+    select.onchange = () => {
+      settings[key] = select.value as typeof settings[K];
+      save();
+    };
+  };
+  bind('density');
+  bind('wind');
+  bind('windDirection');
+  bind('area');
+  sync();
+}
+
 function buildUpdateDialog(v: VersionCheckResult): HTMLDivElement {
   const overlay = document.createElement('div');
   overlay.id = OVERLAY_ID;
@@ -192,12 +290,12 @@ const TABS: Tab[] = [
     id: 'appearance',
     label: 'Appearance',
     icon: ICON_STAR,
-    description: 'Choose how GitHub looks in this browser.',
+    description: 'Each theme remembers its own settings.',
     body: () => `
       <div class="aad-st-row">
         <div class="aad-st-label">
           <label for="aad-st-theme">Theme</label>
-          <p>Themes follow GitHub’s light or dark mode. Seasonal dates use local time.</p>
+          <p>Follows GitHub’s light or dark mode.</p>
         </div>
         <div class="aad-st-control">
           <select id="aad-st-theme">
@@ -206,51 +304,7 @@ const TABS: Tab[] = [
           </select>
         </div>
       </div>
-      ${toggleRow('aad-st-motion', 'Holiday animations', 'Respects your system’s reduced motion setting.', config.themeMotion)}
-      <div class="aad-st-row">
-        <div class="aad-st-label">
-          <label for="aad-st-snowfall">Snowfall</label>
-          <p>Set the density or turn off snow independently.</p>
-        </div>
-        <div class="aad-st-control">
-          <select id="aad-st-snowfall">
-            <option value="off">Off</option>
-            <option value="light">Light</option>
-            <option value="medium">Medium</option>
-            <option value="heavy">Heavy</option>
-          </select>
-        </div>
-      </div>
-      <div class="aad-st-row">
-        <div class="aad-st-label">
-          <label for="aad-st-wind">Wind</label>
-          <p>Gusts vary in strength. Off means vertical snow.</p>
-        </div>
-        <div class="aad-st-control">
-          <select id="aad-st-wind">
-            <option value="off">Off</option>
-            <option value="gentle">Gentle</option>
-            <option value="gusty">Gusty</option>
-            <option value="strong">Strong</option>
-          </select>
-          <select id="aad-st-windDirection" aria-label="Wind direction">
-            <option value="right">To the right</option>
-            <option value="left">To the left</option>
-          </select>
-        </div>
-      </div>
-      <div class="aad-st-row">
-        <div class="aad-st-label">
-          <label for="aad-st-snowArea">Snow coverage</label>
-          <p>Snow falls behind the page content.</p>
-        </div>
-        <div class="aad-st-control">
-          <select id="aad-st-snowArea">
-            <option value="full">Full screen</option>
-            <option value="edges">Edges only</option>
-          </select>
-        </div>
-      </div>`,
+      <div id="aad-st-theme-options"></div>`,
   },
   {
     id: 'about',
@@ -346,43 +400,28 @@ function buildDialog(): HTMLDivElement {
     onChange('organizations');
   });
 
-  const syncWeatherControls = () => {
-    const available = !!themeChoices.get(config.theme)?.theme.snow && config.themeMotion;
-    $<HTMLSelectElement>('aad-st-snowfall').disabled = !available;
-    $<HTMLSelectElement>('aad-st-windDirection').disabled = !available || config.snowfall === 'off' || config.wind === 'off';
-    for (const key of ['wind', 'snowArea']) {
-      $<HTMLSelectElement>(`aad-st-${key}`).disabled = !available || config.snowfall === 'off';
-    }
-  };
-  const bindSelect = <K extends 'theme' | 'snowfall' | 'wind' | 'windDirection' | 'snowArea'>(key: K) => {
-    const select = $<HTMLSelectElement>(`aad-st-${key}`);
-    select.value = config[key];
-    select.addEventListener('change', () => {
-      config[key] = select.value as Config[K];
-      syncWeatherControls();
-      saveConfigField(key, config[key]);
-      onChange(key);
-    });
-  };
-  bindSelect('theme');
-  bindSelect('snowfall');
-  bindSelect('wind');
-  bindSelect('windDirection');
-  bindSelect('snowArea');
-  syncWeatherControls();
+  const theme = $<HTMLSelectElement>('aad-st-theme');
+  const options = $<HTMLDivElement>('aad-st-theme-options');
+  theme.value = config.theme;
+  theme.addEventListener('change', () => {
+    config.theme = theme.value;
+    config.themeSettings = loadThemeSettings(theme.value);
+    saveConfigField('theme', theme.value);
+    renderThemeOptions(options);
+    onChange('theme');
+  });
+  renderThemeOptions(options);
 
-  const bind = (id: string, key: 'saveLog' | 'homeDashboard' | 'themeMotion') => {
+  const bind = (id: string, key: 'saveLog' | 'homeDashboard') => {
     const input = $<HTMLInputElement>(id);
     input.addEventListener('change', () => {
       config[key] = input.checked;
-      if (key === 'themeMotion') syncWeatherControls();
       saveConfigField(key, input.checked);
       onChange(key);
     });
   };
   bind('aad-st-savelog', 'saveLog');
   bind('aad-st-home', 'homeDashboard');
-  bind('aad-st-motion', 'themeMotion');
   PANEL_DEFINITIONS.forEach((def) => {
     const input = $<HTMLInputElement>(`aad-st-panel-${def.id}`);
     input.addEventListener('change', () => {

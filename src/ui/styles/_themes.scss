@@ -231,7 +231,7 @@
   overflow: hidden;
   pointer-events: none;
   z-index: -1;
-  // Fixed snowfall must stay inside the landscape when the header is visible.
+  // Fixed particles must stay inside the landscape when the header is visible.
   clip-path: inset(0);
   #aad-winter-sky {
     stop:nth-child(1) { stop-color: var(--aad-theme-sky); }
@@ -268,14 +268,14 @@
   html[data-aad-motion="animated"] {
     --aad-lights: aad-glow 4s ease-in-out infinite alternate;
     .aad-cat-tail { animation: aad-sway 8s ease-in-out infinite; }
-    #aad-snowfall { display: block; }
+    #aad-particles { display: block; }
   }
 }
 
-// Keep snow behind native content, above the page background. On the dashboard
+// Keep particles behind native content, above the page background. On the dashboard
 // the landscape already forms a stacking context underneath the cards.
-body:has(> #aad-snowfall) { isolation: isolate; }
-body > #aad-snowfall { z-index: -1; opacity: .7; }
+body:has(> #aad-particles) { isolation: isolate; }
+body > #aad-particles { z-index: -1; opacity: .7; }
 :where(html[data-aad-theme] main) :where(
   table, .markdown-body, .file, [id$="-list-view-container"], .js-checks-log,
   [data-testid="issue-viewer-container"], [data-testid="diff-file"]
@@ -283,7 +283,7 @@ body > #aad-snowfall { z-index: -1; opacity: .7; }
   background-color: var(--bgColor-default, light-dark(white, #0d1117));
 }
 
-#aad-snowfall {
+#aad-particles {
   display: none;
   position: fixed;
   inset: 0;
@@ -302,8 +302,8 @@ body > #aad-snowfall { z-index: -1; opacity: .7; }
       content: '';
       position: absolute;
       inset: 0;
-      background: var(--aad-theme-flake);
-      mask: var(--crystal) center / contain no-repeat;
+      background: var(--aad-theme-particle);
+      mask: var(--shape) center / contain no-repeat;
     }
   }
 }
@@ -313,4 +313,37 @@ body > #aad-snowfall { z-index: -1; opacity: .7; }
   0%, 72%, 100% { transform: rotate(0); }
   82%, 94% { transform: rotate(8deg); }
   88% { transform: rotate(2deg); }
+}
+
+@media screen {
+  html[data-aad-theme="spring-festival"] {
+    &[data-aad-hidden-effects~="lanterns"] {
+      --aad-theme-garland: none;
+      .aad-cny-lanterns { display: none; }
+    }
+    &[data-aad-hidden-effects~="fireworks"] .aad-cny-fireworks { display: none; }
+    @media (min-width: 1024px) {
+      #aad-dashboard { padding-inline: max(3.6%, (100% - 1392px) / 2); }
+    }
+    #aad-dashboard :is(.aad-card, .aad-search-input) {
+      box-shadow: 0 6px 18px -4px #74142327;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-aad-motion="animated"] {
+        .aad-cny-sparks { animation: aad-cny-bloom 7s ease-out infinite; }
+        .aad-cny-swing { animation: aad-cny-swing 3.8s ease-in-out infinite alternate; }
+      }
+    }
+  }
+}
+
+@keyframes aad-cny-bloom {
+  0%, 68%, 100% { opacity: 0; transform: scale(.06); }
+  72% { opacity: 1; transform: scale(.36); }
+  83% { opacity: .95; transform: scale(.94); }
+  97% { opacity: 0; transform: translateY(9px) scale(1.12); }
+}
+@keyframes aad-cny-swing {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(4deg); }
 }

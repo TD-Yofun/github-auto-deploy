@@ -5,7 +5,10 @@ export interface Theme {
   colors: Record<string, [string, string]>;
   artwork: Record<string, string>;
   scene?: string;
-  snow?: {
+  effects?: Record<string, { name: string; description: string }>;
+  particles?: {
+    name: string;
+    coverage: string;
     shapes: string[];
     count: Record<'light' | 'medium' | 'heavy', number>;
     sizePx: [number, number];
@@ -43,7 +46,7 @@ for (const [path, theme] of Object.entries(definitions)) {
   const tokens = Object.entries(theme.colors).map(([key, [light, dark]]) =>
     `--aad-theme-${key}:light-dark(${light},${dark});`);
   const assets = { ...theme.artwork };
-  theme.snow?.shapes.forEach((file, i) => { assets[`flake-${i}`] = file; });
+  theme.particles?.shapes.forEach((file, i) => { assets[`shape-${i}`] = file; });
   for (const [key, file] of Object.entries(assets)) {
     const svg = encodeURIComponent(themeAsset(id, file));
     tokens.push(`--aad-theme-${key}:url("data:image/svg+xml,${svg}");`);

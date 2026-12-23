@@ -1,0 +1,328 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="aad-cny-sky" x2="0" y2="1">
+    <stop stop-color="var(--aad-theme-sky)"/><stop offset=".52" stop-color="var(--aad-theme-sky-mid)"/>
+    <stop offset=".81" stop-color="var(--aad-theme-horizon)"/><stop offset="1" stop-color="var(--aad-theme-haze)"/>
+  </linearGradient>
+  <linearGradient id="aad-cny-river" x2="0" y2="1">
+    <stop stop-color="var(--aad-theme-haze)"/><stop offset="1" stop-color="var(--aad-theme-sky)"/>
+  </linearGradient>
+  <radialGradient id="aad-cny-halo">
+    <stop stop-color="#ffdb83" stop-opacity=".9"/><stop offset="1" stop-color="#ffc04e" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="aad-cny-lacquer" cx=".46" cy=".46" r=".54">
+    <stop stop-color="#ffad31"/><stop offset=".6" stop-color="#fa4a1f"/><stop offset="1" stop-color="#ac131d"/>
+  </radialGradient>
+  <g id="aad-cny-cloud" stroke="currentColor" stroke-linecap="round" stroke-width="3" fill="none">
+    <path d="M0 6h57c17 0 16-19 4-19-19-26 22-41 30-18 23-11 34 24 10 24H78m6-7h13c9 0 6-12-2-12-1 5-12 4-14-1-3-9-21-4-14 7M34 0h14m-11 13h98m-41-7h78"/>
+  </g>
+  <g id="aad-cny-lamp">
+    <circle cy="25" r="67" fill="url(#aad-cny-halo)" opacity=".48"/>
+    <path d="M0 49v64m-4-46-3 39m11-39 3 39" fill="none" stroke="#af1c16" stroke-width="3"/>
+    <path d="M0 65v48m-3-43-1 30m7-30 1 30" stroke="#f64c20" stroke-width="2"/>
+    <rect x="-17" y="-4" width="34" height="60" rx="3" fill="#961a12"/>
+    <rect x="-16" width="32" height="51" fill="#ffdb74"/>
+    <ellipse cy="25" rx="40" ry="24" stroke="#ae1a14" fill="url(#aad-cny-lacquer)"/>
+    <path d="M-12 2q-38 23 0 46M12 2q38 23 0 46M-6 1q-16 24 0 48M6 1q16 24 0 48" stroke="#ffbd4e" stroke-width="1.8" fill="none"/>
+    <path d="M-13 0h26M-13 50h26" stroke="#ffe191" stroke-width="3"/>
+    <circle cy="62" r="5" fill="#faa928" stroke="#ffdf67"/>
+  </g>
+  <g id="aad-cny-tier">
+    <path fill="#a31b19" d="M-51-30H51V2H-51Z"/>
+    <path fill="#ffbf58" d="M-42-25h19v20h-19zm33 0H9v20H-9zm32 0h19v20H23Z"/>
+    <path d="M-45-17h90M0-25v20m-33-20v20m66-20v20" stroke="#d65023" stroke-width="2"/>
+    <path fill="#77202b" d="M-84-45Q-60-32 0-63q60 31 84 18L61-27H-61Z"/>
+    <path d="M-84-47Q-60-32 0-64q60 32 84 17M-62-27H62M-54-2H54" stroke="#ecaa43" stroke-width="3" fill="none"/>
+    <path d="M-68-37q44-1 68-14 24 13 68 14" stroke="#c94520" stroke-width="3" fill="none"/>
+    <path d="M-72-31v12m144-12v12" stroke="#ed9d35" stroke-width="2"/>
+    <circle cx="-72" cy="-18" r="4" fill="#ff5519"/><circle cx="72" cy="-18" r="4" fill="#ff5519"/>
+  </g>
+  <g id="aad-cny-tower">
+    <path d="M0-231v54" stroke="#9c281d" stroke-width="5"/><circle cy="-228" r="5" fill="#eba12d"/>
+    <path d="M-24-160H24V0H-24Z" fill="#982124"/>
+    <use href="#aad-cny-tier" transform="translate(0 -163) scale(.54)"/>
+    <use href="#aad-cny-tier" transform="translate(0 -132) scale(.64)"/>
+    <use href="#aad-cny-tier" transform="translate(0 -96) scale(.76)"/>
+    <use href="#aad-cny-tier" transform="translate(0 -54) scale(.89)"/>
+    <use href="#aad-cny-tier" transform="scale(1.1)"/>
+  </g>
+  <g id="aad-cny-house">
+    <path d="M0 0v-36h92V0Z" fill="#b43424"/>
+    <path fill="#ffd270" d="M7-30h20v21H7zm58 0h20v21H65Z"/>
+    <path fill="#6b1b25" d="M34 0v-30h24V0Z"/>
+    <path d="M8-21H82m-65-9v21m58-21v21" stroke="#ab3020" stroke-width="2.5"/>
+    <path d="M-16-46Q4-42 15-59H77q11 17 31 13L94-35H-2Z" fill="#74212a" stroke="#fcbd52" stroke-width="2"/>
+    <path d="M-2-42H94" stroke="#bf3c20" stroke-width="3"/>
+  </g>
+  <g id="aad-cny-boat">
+    <path d="M-58-14Q0-2 63-22L49-4Q3 5-42-1Z" fill="#5a1a29"/>
+    <path d="M-38-12v-19h74v15" fill="#bd361a" stroke="#6e1921" stroke-width="4"/>
+    <path fill="#ffd269" d="M-33-28h11v15h-11zm16 0h11v15h-11zm16 0H9v14H-1zm15 0h11v12H14Z"/>
+    <path d="M-51-35q21 0 29-8H20q11 7 23 3l-7 9h-76Z" fill="#711728" stroke="#e39731" stroke-width="2"/>
+    <path d="M50-47v28m-8-25h13" stroke="#8b1b19" stroke-width="2"/>
+    <use href="#aad-cny-lamp" transform="translate(48 -44) scale(.17)"/>
+  </g>
+  <g id="aad-cny-burst" stroke="currentColor" fill="none" stroke-linecap="round">
+    <g id="aad-cny-ray">
+      <path d="M0-23v-39m0-10v-4" stroke-width="3"/>
+      <path d="M6-43 14-88m1-6 1-4" stroke-width="2"/>
+      <circle cx="0" cy="-85" r="2" fill="currentColor"/>
+    </g>
+    <use href="#aad-cny-ray" transform="rotate(20)"/>
+    <use href="#aad-cny-ray" transform="rotate(40)"/>
+    <use href="#aad-cny-ray" transform="rotate(60)"/>
+    <use href="#aad-cny-ray" transform="rotate(80)"/>
+    <use href="#aad-cny-ray" transform="rotate(100)"/>
+    <use href="#aad-cny-ray" transform="rotate(120)"/>
+    <use href="#aad-cny-ray" transform="rotate(140)"/>
+    <use href="#aad-cny-ray" transform="rotate(160)"/>
+    <use href="#aad-cny-ray" transform="rotate(180)"/>
+    <use href="#aad-cny-ray" transform="rotate(200)"/>
+    <use href="#aad-cny-ray" transform="rotate(220)"/>
+    <use href="#aad-cny-ray" transform="rotate(240)"/>
+    <use href="#aad-cny-ray" transform="rotate(260)"/>
+    <use href="#aad-cny-ray" transform="rotate(280)"/>
+    <use href="#aad-cny-ray" transform="rotate(300)"/>
+    <use href="#aad-cny-ray" transform="rotate(320)"/>
+    <use href="#aad-cny-ray" transform="rotate(340)"/>
+  </g>
+
+  <g id="aad-cny-flower">
+   <path d="M0 0C-22-7-4-23 0-16 6-23 18-6 0 0" id="aad-cny-petal"/>
+   <use href="#aad-cny-petal" transform="rotate(72)"/><use href="#aad-cny-petal" transform="rotate(144)"/>
+   <use href="#aad-cny-petal" transform="rotate(216)"/><use href="#aad-cny-petal" transform="rotate(288)"/>
+   <circle r="5" fill="#ffdc77"/>
+   <path stroke="#ffedaa" stroke-width="1.2" d="M-8 0H8M0-9V9M-7-7 7 7M7-7-7 7"/>
+  </g>
+  <g id="aad-cny-bough">
+   <path fill="#63282b" d="M-4 214Q-8 152 29 122 22 82 14 54l9 19-1-43 4 8 2 45 8 30q32-28 78-39L77 89 58 105q-50 35-32 69l39-28 32-5 31-27-9 17 27-1-45 14-34 8-21 19-16 40Z"/>
+   <path fill="none" stroke="#863431" stroke-width="3.5" d="m27 132 41-48 9-43m-15 66 27-37 27-18m-92 40 17-33 4-25m-1 136 5-32m53 5 28 9"/>
+   <g fill="#da2a2e">
+    <use href="#aad-cny-flower" transform="translate(27 92) scale(.85)"/>
+    <use href="#aad-cny-flower" transform="translate(88 77) scale(.7)"/>
+    <use href="#aad-cny-flower" transform="translate(67 151) scale(.85)"/>
+    <use href="#aad-cny-flower" transform="translate(127 127) scale(.55)"/>
+    <circle cx="43" cy="38" r="5"/><circle cx="76" cy="44" r="4"/><circle cx="107" cy="57" r="4"/>
+   </g>
+   <g fill="#ff8072">
+    <use href="#aad-cny-flower" transform="translate(20 37) scale(.55)"/>
+    <use href="#aad-cny-flower" transform="translate(68 88) scale(.6)"/>
+    <use href="#aad-cny-flower" transform="translate(40 61) scale(.6)"/>
+    <use href="#aad-cny-flower" transform="translate(94 145) scale(.55)"/>
+    <use href="#aad-cny-flower" transform="translate(117 53) scale(.42)"/>
+   </g>
+   <path fill="#e9a532" d="m62 9 2 8 8 2-8 2-2 9-2-9-9-2 9-2zm68 72 2 6 7 2-7 2-2 7-2-7-6-2 6-2z"/>
+  </g>
+
+</defs>
+<path fill="url(#aad-cny-sky)" d="M0 0h1600v920H0Z"/>
+<circle cx="848" cy="693" r="183" fill="url(#aad-cny-halo)"/>
+<circle cx="848" cy="693" r="68" fill="var(--aad-theme-sun)"/>
+<g color="var(--aad-theme-cloud)" opacity=".9">
+<use href="#aad-cny-cloud" transform="translate(12 160) scale(0.87)" />
+<use href="#aad-cny-cloud" transform="translate(1430 348) scale(0.9)" />
+<use href="#aad-cny-cloud" transform="translate(100 556) scale(1.5)" />
+<use href="#aad-cny-cloud" transform="translate(580 669) scale(0.73)" />
+<use href="#aad-cny-cloud" transform="translate(835 694) scale(1)" />
+<use href="#aad-cny-cloud" transform="translate(1140 587) scale(1.45)" />
+<use href="#aad-cny-cloud" transform="translate(1400 640) scale(1.3)" />
+</g>
+<g class="aad-cny-fireworks">
+  <g transform="translate(277 627) scale(0.92)"><g class="aad-cny-sparks" style="animation-delay:-1s">
+<use href="#aad-cny-burst" transform="translate(0 0) scale(1)" color="var(--aad-theme-spark)"/>
+<use href="#aad-cny-burst" transform="translate(0 0) scale(0.48)" color="#ffa42d"/>
+  </g></g>
+  <g transform="translate(535 681) scale(0.64)"><g class="aad-cny-sparks" style="animation-delay:-3.4s">
+<use href="#aad-cny-burst" transform="translate(0 0) scale(1)" color="var(--aad-theme-spark)"/>
+<use href="#aad-cny-burst" transform="translate(0 0) scale(0.48)" color="#ffa42d"/>
+  </g></g>
+  <g transform="translate(1085 645) scale(0.9)"><g class="aad-cny-sparks" style="animation-delay:-5.7s">
+<use href="#aad-cny-burst" transform="translate(0 0) scale(1)" color="var(--aad-theme-spark)"/>
+<use href="#aad-cny-burst" transform="translate(0 0) scale(0.48)" color="#ffa42d"/>
+  </g></g>
+  <g transform="translate(1380 584) scale(1.13)"><g class="aad-cny-sparks" style="animation-delay:-2.1s">
+<use href="#aad-cny-burst" transform="translate(0 0) scale(1)" color="var(--aad-theme-spark)"/>
+<use href="#aad-cny-burst" transform="translate(0 0) scale(0.48)" color="#ffa42d"/>
+  </g></g>
+  <g transform="translate(77 308) scale(0.64)"><g class="aad-cny-sparks" style="animation-delay:-4.2s">
+<use href="#aad-cny-burst" transform="translate(0 0) scale(1)" color="var(--aad-theme-spark)"/>
+<use href="#aad-cny-burst" transform="translate(0 0) scale(0.48)" color="#ffa42d"/>
+  </g></g>
+  <g transform="translate(1520 216) scale(0.9)"><g class="aad-cny-sparks" style="animation-delay:-6.6s">
+<use href="#aad-cny-burst" transform="translate(0 0) scale(1)" color="var(--aad-theme-spark)"/>
+<use href="#aad-cny-burst" transform="translate(0 0) scale(0.48)" color="#ffa42d"/>
+  </g></g>
+</g>
+<path fill="var(--aad-theme-distant)" d="M0 558Q127 693 249 634L335 674 445 640Q533 710 603 703L676 670Q762 742 821 736L934 699 968 708Q1072 612 1116 659L1258 605 1335 654Q1531 535 1600 602V817H0Z"/>
+<path fill="var(--aad-theme-middle)" d="M0 615Q77 587 160 674L267 645 361 687 431 681Q474 709 550 743L656 714 741 743 795 732Q879 768 945 722L1040 685 1114 712Q1245 594 1325 698L1476 620 1600 638V814H0Z"/>
+<g stroke="#ffc669" fill="var(--aad-theme-near)" stroke-width="2">
+  <path d="M-5 666Q147 701 227 685T454 747Q515 706 647 755L754 782 850 762Q927 772 1012 730T1147 741Q1292 703 1385 692T1610 673V830H-5Z"/>
+</g>
+<path d="M0 803H1600V920H0Z" fill="url(#aad-cny-river)"/>
+<path d="M0 803H1600" stroke="#ffc762" stroke-width="4"/>
+<g fill="none" stroke="var(--aad-theme-cloud)" stroke-linecap="round">
+  <path d="M1011 844h54" stroke-width="3" opacity=".4"/>
+  <path d="M821 811h35" stroke-width="4" opacity=".5"/>
+  <path d="M1357 913h41" stroke-width="2" opacity=".7"/>
+  <path d="M43 894h51" stroke-width="2" opacity=".6"/>
+  <path d="M792 830h33" stroke-width="2" opacity=".3"/>
+  <path d="M1220 914h24" stroke-width="1" opacity=".7"/>
+  <path d="M1446 914h33" stroke-width="4" opacity=".9"/>
+  <path d="M218 812h15" stroke-width="2" opacity=".3"/>
+  <path d="M907 866h19" stroke-width="4" opacity=".4"/>
+  <path d="M1144 850h51" stroke-width="2" opacity=".8"/>
+  <path d="M145 881h22" stroke-width="1" opacity=".6"/>
+  <path d="M1284 863h54" stroke-width="4" opacity=".6"/>
+  <path d="M1287 859h46" stroke-width="1" opacity=".8"/>
+  <path d="M209 834h62" stroke-width="3" opacity=".5"/>
+  <path d="M783 920h56" stroke-width="4" opacity=".8"/>
+  <path d="M674 824h28" stroke-width="2" opacity=".5"/>
+  <path d="M784 857h44" stroke-width="2" opacity=".3"/>
+  <path d="M820 915h66" stroke-width="4" opacity=".3"/>
+  <path d="M1102 813h26" stroke-width="4" opacity=".3"/>
+  <path d="M835 836h61" stroke-width="1" opacity=".9"/>
+  <path d="M1166 838h23" stroke-width="1" opacity=".8"/>
+  <path d="M600 814h39" stroke-width="3" opacity=".6"/>
+  <path d="M744 887h52" stroke-width="1" opacity=".7"/>
+  <path d="M980 857h25" stroke-width="3" opacity=".5"/>
+  <path d="M973 870h56" stroke-width="4" opacity=".4"/>
+  <path d="M383 869h47" stroke-width="3" opacity=".4"/>
+  <path d="M427 908h59" stroke-width="2" opacity=".7"/>
+  <path d="M53 844h61" stroke-width="3" opacity=".4"/>
+  <path d="M534 911h12" stroke-width="1" opacity=".4"/>
+  <path d="M1307 824h35" stroke-width="2" opacity=".3"/>
+  <path d="M700 910h54" stroke-width="3" opacity=".8"/>
+  <path d="M281 839h62" stroke-width="4" opacity=".6"/>
+  <path d="M1324 855h28" stroke-width="4" opacity=".8"/>
+  <path d="M372 867h30" stroke-width="1" opacity=".5"/>
+  <path d="M715 920h44" stroke-width="4" opacity=".8"/>
+  <path d="M478 903h30" stroke-width="3" opacity=".3"/>
+  <path d="M1439 810h56" stroke-width="1" opacity=".4"/>
+  <path d="M1182 844h38" stroke-width="2" opacity=".4"/>
+  <path d="M450 865h42" stroke-width="1" opacity=".7"/>
+  <path d="M1207 889h58" stroke-width="3" opacity=".9"/>
+  <path d="M120 863h39" stroke-width="1" opacity=".6"/>
+  <path d="M447 884h47" stroke-width="3" opacity=".5"/>
+  <path d="M1346 904h36" stroke-width="2" opacity=".3"/>
+  <path d="M1450 900h21" stroke-width="1" opacity=".9"/>
+  <path d="M117 819h38" stroke-width="2" opacity=".9"/>
+  <path d="M817 911h18" stroke-width="3" opacity=".4"/>
+  <path d="M679 844h62" stroke-width="4" opacity=".7"/>
+  <path d="M1291 825h25" stroke-width="4" opacity=".7"/>
+  <path d="M543 819h38" stroke-width="3" opacity=".5"/>
+  <path d="M208 897h33" stroke-width="2" opacity=".8"/>
+  <path d="M225 902h31" stroke-width="3" opacity=".8"/>
+  <path d="M408 907h55" stroke-width="4" opacity=".5"/>
+  <path d="M400 813h25" stroke-width="4" opacity=".7"/>
+  <path d="M948 872h23" stroke-width="1" opacity=".8"/>
+  <path d="M1256 853h41" stroke-width="2" opacity=".5"/>
+  <path d="M238 838h12" stroke-width="3" opacity=".5"/>
+  <path d="M612 918h24" stroke-width="4" opacity=".5"/>
+  <path d="M491 876h21" stroke-width="3" opacity=".4"/>
+  <path d="M1065 869h36" stroke-width="2" opacity=".6"/>
+  <path d="M981 910h66" stroke-width="1" opacity=".9"/>
+  <path d="M505 862h46" stroke-width="4" opacity=".7"/>
+  <path d="M1419 866h54" stroke-width="1" opacity=".3"/>
+  <path d="M1174 883h55" stroke-width="3" opacity=".5"/>
+  <path d="M74 851h61" stroke-width="4" opacity=".5"/>
+</g>
+<path d="M804 805h90" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M823 811h31" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M809 817h71" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M799 823h79" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M840 829h42" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M850 835h15" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M820 841h56" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M839 847h62" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M805 853h86" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M839 859h59" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M814 865h51" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M833 871h26" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M861 877h14" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M827 883h58" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M837 889h64" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M830 895h43" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M823 901h62" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<path d="M818 907h73" stroke="#ffb030" stroke-width="3" stroke-linecap="round"/>
+<use href="#aad-cny-tower" transform="translate(258 785) scale(0.56)" />
+<use href="#aad-cny-tower" transform="translate(414 785) scale(0.86)" />
+<use href="#aad-cny-tower" transform="translate(1280 785) scale(0.71)" />
+<use href="#aad-cny-house" transform="translate(0 803) scale(1.28)" />
+<use href="#aad-cny-house" transform="translate(105 803) scale(1.22)" />
+<use href="#aad-cny-house" transform="translate(204 803) scale(0.96)" />
+<use href="#aad-cny-house" transform="translate(312 803) scale(1.21)" />
+<use href="#aad-cny-house" transform="translate(438 803) scale(1.23)" />
+<use href="#aad-cny-house" transform="translate(531 803) scale(0.93)" />
+<use href="#aad-cny-house" transform="translate(995 803) scale(1.0)" />
+<use href="#aad-cny-house" transform="translate(1097 803) scale(1.25)" />
+<use href="#aad-cny-house" transform="translate(1192 803) scale(1.25)" />
+<use href="#aad-cny-house" transform="translate(1300 803) scale(1.16)" />
+<use href="#aad-cny-house" transform="translate(1420 803) scale(1.19)" />
+<use href="#aad-cny-house" transform="translate(1525 803) scale(1.18)" />
+<use href="#aad-cny-tier" transform="translate(346 803) scale(1.2)" />
+<use href="#aad-cny-tier" transform="translate(1139 803) scale(1.12)" />
+<use href="#aad-cny-tier" transform="translate(1398 803) scale(1.36)" />
+<path d="M0 790Q187 789 398 804T612 827L584 843Q323 801 0 863ZM1600 785Q1348 791 1200 808T980 827L997 844Q1329 815 1600 878Z" fill="#842333" stroke="#ebb355" stroke-width="4"/>
+<g fill="#8c2223" stroke="#e59935" stroke-width="3">
+  <path d="M560 825Q794 699 1021 825v15h-45c-12-63-86-63-92 0h-28c-11-106-136-106-145 0h-25c-6-54-80-57-85 0h-41Z"/>
+  <path d="M560 810Q794 685 1021 810M560 817Q794 692 1021 817" fill="none"/>
+</g>
+<path stroke="#a1291c" stroke-width="4" d="M570 798v24"/><circle cx="570" cy="796" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M591 788v24"/><circle cx="591" cy="786" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M612 779v24"/><circle cx="612" cy="777" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M633 771v24"/><circle cx="633" cy="769" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M654 764v24"/><circle cx="654" cy="762" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M675 758v24"/><circle cx="675" cy="756" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M696 753v24"/><circle cx="696" cy="751" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M717 749v24"/><circle cx="717" cy="747" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M738 746v24"/><circle cx="738" cy="744" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M759 744v24"/><circle cx="759" cy="742" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M780 743v24"/><circle cx="780" cy="741" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M801 743v24"/><circle cx="801" cy="741" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M822 744v24"/><circle cx="822" cy="742" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M843 746v24"/><circle cx="843" cy="744" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M864 749v24"/><circle cx="864" cy="747" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M885 753v24"/><circle cx="885" cy="751" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M906 758v24"/><circle cx="906" cy="756" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M927 764v24"/><circle cx="927" cy="762" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M948 771v24"/><circle cx="948" cy="769" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M969 779v24"/><circle cx="969" cy="777" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M990 789v24"/><circle cx="990" cy="787" r="3" fill="#efac41"/>
+<path stroke="#a1291c" stroke-width="4" d="M1011 799v24"/><circle cx="1011" cy="797" r="3" fill="#efac41"/>
+<path d="M623 781v-45h19" stroke="#762321" stroke-width="3" fill="none"/>
+<use href="#aad-cny-lamp" transform="translate(636 737) scale(0.3)" />
+<path d="M708 757v-45h19" stroke="#762321" stroke-width="3" fill="none"/>
+<use href="#aad-cny-lamp" transform="translate(721 713) scale(0.3)" />
+<path d="M873 757v-45h19" stroke="#762321" stroke-width="3" fill="none"/>
+<use href="#aad-cny-lamp" transform="translate(886 713) scale(0.3)" />
+<path d="M959 782v-45h19" stroke="#762321" stroke-width="3" fill="none"/>
+<use href="#aad-cny-lamp" transform="translate(972 738) scale(0.3)" />
+<use href="#aad-cny-boat" transform="translate(565 887) scale(0.87)" />
+<use href="#aad-cny-boat" transform="translate(1084 870) scale(0.66)" />
+<use href="#aad-cny-boat" transform="translate(955 909) scale(0.39)" />
+<g fill="none" stroke="var(--aad-theme-birds)" stroke-linecap="round">
+  <path d="M704 690q12-4 23 6 4-10 18-11m-9-20q12-3 18 4 6-8 15-8m123-14q9-2 19 4 7-10 17-9" stroke-width="3"/>
+</g>
+<g class="aad-cny-lanterns">
+<path stroke="#ad281c" stroke-width="2" d="M30 0V133"/>
+<g transform="translate(30 133) scale(0.55)"><g class="aad-cny-swing"><use href="#aad-cny-lamp"/></g></g>
+<path stroke="#ad281c" stroke-width="2" d="M1570 0V153"/>
+<g transform="translate(1570 153) scale(0.55)"><g class="aad-cny-swing"><use href="#aad-cny-lamp"/></g></g>
+<path stroke="#ad281c" stroke-width="2" d="M181 481V646"/>
+<g transform="translate(181 646) scale(1.01)"><g class="aad-cny-swing"><use href="#aad-cny-lamp"/></g></g>
+<path stroke="#ad281c" stroke-width="2" d="M1430 496V661"/>
+<g transform="translate(1430 661) scale(0.94)"><g class="aad-cny-swing"><use href="#aad-cny-lamp"/></g></g>
+</g>
+<use href="#aad-cny-bough" transform="translate(-8 410) rotate(-13) scale(1.7)"/>
+<use href="#aad-cny-bough" transform="translate(1608 418) scale(-1 1) rotate(-14) scale(1.76)"/>
+<use href="#aad-cny-bough" transform="translate(-3 646) scale(1.43)"/>
+<use href="#aad-cny-bough" transform="translate(1604 677) scale(-1.21 1.21)"/>
+<g fill="#a31b22" stroke="#f6b153" stroke-width="3">
+  <path id="aad-cny-scroll" d="M-3 822q64 19 75 44 38-56 115-14 95-44 120 22 62-18 94 15 70-10 116 36H-3Z"/>
+  <use href="#aad-cny-scroll" transform="translate(1600) scale(-1 1)"/>
+</g>
+<g color="#fcbe5d">
+  <use href="#aad-cny-cloud" transform="translate(70 897) scale(1.48)"/>
+  <use href="#aad-cny-cloud" transform="translate(1310 892) scale(1.35)"/>
+</g>
+</svg>

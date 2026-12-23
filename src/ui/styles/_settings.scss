@@ -197,6 +197,7 @@
   .aad-st-tab.is-active { box-shadow: inset 0 -2px 0 var(--aad-accent); }
 }
 
+#aad-settings.aad-st--tabs:has(#aad-st-pane-appearance:not([hidden])) { height: min(530px, 100%); }
 #aad-st-pane-appearance .aad-st-row { padding-block: 6px; }
 #aad-st-pane-appearance select {
   min-width: 132px;

@@ -596,11 +596,7 @@ function onConfigChange(key: keyof Config): void {
       checkPage();
       break;
     case 'theme':
-    case 'themeMotion':
-    case 'snowfall':
-    case 'wind':
-    case 'windDirection':
-    case 'snowArea':
+    case 'themeSettings':
       applyAppearance(versionGate === 'ok' ? config : null);
       break;
     case 'panels':

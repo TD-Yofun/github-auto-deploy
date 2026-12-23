@@ -31,7 +31,7 @@
     "horizon": ["#fff2d7", "#74aaa5"],
     "haze": ["#e5f2ef", "#d5e8d8"],
     "sun": ["#ffcf72", "#fff4cf"],
-    "flake": ["#4086ad", "#e7f8ff"]
+    "particle": ["#4086ad", "#e7f8ff"]
   },
   "scene": "valley.svg",
   "artwork": {
@@ -41,7 +41,9 @@
     "vignette": "village.svg",
     "corner": "forest.svg"
   },
-  "snow": {
+  "particles": {
+    "name": "Snowfall",
+    "coverage": "Snow coverage",
     "shapes": ["crystal.svg", "star.svg", "fern.svg"],
     "count": { "light": 76, "medium": 148, "heavy": 232 },
     "sizePx": [6, 24],

@@ -1,6 +1,6 @@
 import type { Config } from '../core/config';
 import { themeAsset, themeChoices } from '../themes';
-import { applySnow } from './snowfall';
+import { applyParticles } from './particles';
 
 let midnight: ReturnType<typeof setTimeout> | undefined;
 
@@ -27,12 +27,13 @@ export function applyAppearance(config: Config | null): void {
     delete root.dataset.aadTheme;
     delete root.dataset.aadMotion;
     scene?.remove();
-    applySnow(null);
+    delete root.dataset.aadHiddenEffects;
+    applyParticles(null);
     return;
   }
 
   const { id, theme } = active;
-  const mode = config.themeMotion ? 'animated' : 'still';
+  const mode = config.themeSettings.motion ? 'animated' : 'still';
   if (root.dataset.aadTheme !== id) root.dataset.aadTheme = id;
   if (root.dataset.aadMotion !== mode) root.dataset.aadMotion = mode;
   if (scene?.dataset.theme !== id) {
@@ -46,5 +47,7 @@ export function applyAppearance(config: Config | null): void {
       dashboard.prepend(backdrop);
     }
   }
-  applySnow(config, theme.snow);
+  const hidden = config.themeSettings.hiddenEffects.join(' ');
+  if (root.dataset.aadHiddenEffects !== hidden) root.dataset.aadHiddenEffects = hidden;
+  applyParticles(config.themeSettings, theme.particles);
 }

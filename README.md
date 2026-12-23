@@ -61,16 +61,22 @@ Built with **Vite + TypeScript**, outputs `build/auto-approve-deploy.user.js` (d
 
 A settings icon is added to GitHub's top header (next to the Issues / Pull requests / Inbox icons); the run panel header and the Tampermonkey menu (**⚙ Settings**) open the same dialog. Changes apply immediately. The dialog has a menu on the left and the selected section on the right: **Monitoring** (polling interval, log hint), **Dashboard** (work dashboard on/off, organizations), **Appearance** (theme and animation) and **About** (version, links); it reopens on the section you used last, and on narrow screens the menu becomes a row of tabs (arrow keys / Home / End switch sections).
 
-**Settings → Appearance** defaults to **December only**, which switches Christmas Eve on in December using local time. Choose **Christmas Eve** to keep it on all year or **GitHub default** to turn it off. The theme follows GitHub’s color scheme, with a pale green header and a sunlit valley in light mode or a moonlit forest in dark mode. Snow fills the background across GitHub, including repository overviews, PRs, Issues and Actions. Cards, file tables and code stay in front. **Holiday animations** controls snow, lights and the cat’s tail. The script honors reduced motion and bundles all artwork locally.
+**Settings → Appearance** lets you choose a theme. Each theme remembers its own settings and follows GitHub’s light or dark mode.
+
+- **春节 · Spring Festival** adds a lantern fair, a riverside town, a lion dance headdress, plum blossoms and a 福 charm. Toggle **Red lanterns** and **Fireworks** separately. Use **Plum blossoms** and **Petal coverage** to adjust falling petals.
+- **Christmas Eve** adds a snowy valley, lights and an animated cat. **December only** (default) enables this theme in December using local time. Both choices share the same profile and retain existing snow settings.
+- **GitHub default** turns off the theme without clearing your preferences.
+
+**Holiday animations** and the system’s reduced motion preference control animation. Snow and petals stay behind cards, files and code. All artwork is bundled locally.
 
 | Setting | Options |
 |---|---|
-| Snowfall | Off, Light (default), Medium, Heavy |
-| Wind | Off for vertical snow, Gentle, Gusty (default), Strong |
-| Wind direction | To the right (default) or to the left. Gusts change speed while keeping this direction. |
-| Snow coverage | Full screen (default) or Edges only |
+| Snowfall / Plum blossoms | Off, Light (default), Medium, Heavy |
+| Wind | Off for a vertical fall, Gentle, Gusty (default), Strong |
+| Wind direction | To the right (default) or to the left. Gusts vary speed while keeping this direction. |
+| Snow coverage / Petal coverage | Full screen (default) or Edges only |
 
-Each crystal keeps its size as it falls. Small, distant flakes fall more slowly than nearby ones. To add a theme, copy [the Christmas theme](src/themes/christmas/theme.json) and follow the [theme guide](src/themes/README.md).
+See the [Spring Festival configuration](src/themes/spring-festival/theme.json) and [theme guide](src/themes/README.md) to add a theme.
 
 | Setting | Description |
 |---------|-------------|
@@ -242,13 +248,14 @@ src/
     skip-timers.ts     ← MutationObserver + 3-approach DOM-based clicker
   themes/
     index.ts           ← Discovers bundled themes and creates CSS variables
+    spring-festival/   ← Spring Festival artwork and settings
     christmas/         ← theme.json and local SVG artwork
   ui/
     styles.ts          ← Injects compiled Sass through GM_addStyle
     styles.scss        ← Sass entry; partials in styles/ (tokens, components, panel, settings, dashboard)
     settings.ts        ← Header settings entry + settings dialog
     appearance.ts      ← Seasonal theme selection and dashboard scene
-    snowfall.ts        ← Background snow, depth and wind
+    particles.ts       ← Background snow, petals, depth and wind
     confirm.ts         ← Confirmation dialog for destructive actions
     ui.ts              ← Panel build, render, event binding, report rendering
     dashboard/         ← Work dashboard: dashboard.ts (mount), pr-card, issue-panel, starred-panel, contributions-panel, panels, pin, favorites-card, search-box, chips, sso-notice

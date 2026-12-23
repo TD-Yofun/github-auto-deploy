@@ -19,6 +19,7 @@ Object.assign(globalThis, {
 
 // ── Fixtures served by a fake fetch (same shapes as GitHub's embedded JSON / page_data) ──
 const params = new URLSearchParams(location.search);
+if (params.has('spring-festival')) store.set('appearance_theme', 'spring-festival');
 if (params.has('christmas')) store.set('appearance_theme', 'christmas');
 if (!params.has('empty')) store.set('favorite_repos', ['Talkdesk/atlas-apps-configuration', 'Talkdesk/api-gw-configuration', 'Talkdesk/insurer-360-app', 'Talkdesk/client-profile']);
 if (!params.has('empty')) store.set('favorite_tags', { 'talkdesk/atlas-apps-configuration': ['config', 'prod'], 'talkdesk/api-gw-configuration': ['config'], 'talkdesk/insurer-360-app': ['frontend'] });
