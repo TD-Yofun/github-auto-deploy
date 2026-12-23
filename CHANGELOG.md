@@ -1,5 +1,17 @@
 
 
+## [1.0.24](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.23...v1.0.24) (2026-12-23)
+
+
+### Features
+
+* add an adaptive Christmas theme with adjustable snowfall ([0283984](https://github.com/TD-Yofun/github-auto-deploy/commit/0283984b350dee2389f26dc7f56f4456a23a6d5a))
+
+
+### Bug Fixes
+
+* restore issue loading and fit the contributions calendar ([802d3e8](https://github.com/TD-Yofun/github-auto-deploy/commit/802d3e856b7355ed6fd0a6cafe134caeb59c9686))
+
 ## [1.0.23](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.22...v1.0.23) (2026-12-03)
 
 
