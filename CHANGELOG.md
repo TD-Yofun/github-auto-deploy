@@ -1,5 +1,13 @@
 
 
+## [1.0.25](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.24...v1.0.25) (2026-12-23)
+
+
+### Features
+
+* add a Spring Festival theme and per-theme settings ([ff05c51](https://github.com/TD-Yofun/github-auto-deploy/commit/ff05c517990d7e118978a7b0272e93546116e4e5))
+* load seasonal themes from JSON and add background snowfall ([9bbcc64](https://github.com/TD-Yofun/github-auto-deploy/commit/9bbcc64c67f0b39557014e7272ab63218707b591))
+
 ## [1.0.24](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.23...v1.0.24) (2026-12-23)
 
 
