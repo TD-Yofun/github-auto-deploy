@@ -61,7 +61,16 @@ Built with **Vite + TypeScript**, outputs `build/auto-approve-deploy.user.js` (d
 
 A settings icon is added to GitHub's top header (next to the Issues / Pull requests / Inbox icons); the run panel header and the Tampermonkey menu (**⚙ Settings**) open the same dialog. Changes apply immediately. The dialog has a menu on the left and the selected section on the right: **Monitoring** (polling interval, log hint), **Dashboard** (work dashboard on/off, organizations), **Appearance** (theme and animation) and **About** (version, links); it reopens on the section you used last, and on narrow screens the menu becomes a row of tabs (arrow keys / Home / End switch sections).
 
-**Settings → Appearance** defaults to **December only**, which switches Christmas Eve on in December using local time. Choose **Christmas Eve** to keep it on all year or **GitHub default** to turn it off. The theme follows GitHub’s color scheme, with a pale green header and a sunlit valley in light mode or a moonlit forest in dark mode. **Snowfall** offers **Off**, **Light** (default), **Medium** and **Heavy**. Snow falls behind the dashboard cards and along the margins on repository, pull request, issue and Actions pages. The margin effect is hidden below 1012 px. Code, diffs and logs keep their original colors. **Holiday animations** switches snow, lights and the cat’s tail on or off together. The system's reduced motion preference takes priority. All artwork is bundled with the script.
+**Settings → Appearance** defaults to **December only**, which switches Christmas Eve on in December using local time. Choose **Christmas Eve** to keep it on all year or **GitHub default** to turn it off. The theme follows GitHub’s color scheme, with a pale green header and a sunlit valley in light mode or a moonlit forest in dark mode. Snow fills the background across GitHub, including repository overviews, PRs, Issues and Actions. Cards, file tables and code stay in front. **Holiday animations** controls snow, lights and the cat’s tail. The script honors reduced motion and bundles all artwork locally.
+
+| Setting | Options |
+|---|---|
+| Snowfall | Off, Light (default), Medium, Heavy |
+| Wind | Off for vertical snow, Gentle, Gusty (default), Strong |
+| Wind direction | To the right (default) or to the left. Gusts change speed while keeping this direction. |
+| Snow coverage | Full screen (default) or Edges only |
+
+Each crystal keeps its size as it falls. Small, distant flakes fall more slowly than nearby ones. To add a theme, copy [the Christmas theme](src/themes/christmas/theme.json) and follow the [theme guide](src/themes/README.md).
 
 | Setting | Description |
 |---------|-------------|
@@ -231,12 +240,15 @@ src/
     version-check.ts   ← Compare against latest userscript release asset; cache result
   api/
     skip-timers.ts     ← MutationObserver + 3-approach DOM-based clicker
+  themes/
+    index.ts           ← Discovers bundled themes and creates CSS variables
+    christmas/         ← theme.json and local SVG artwork
   ui/
     styles.ts          ← Injects compiled Sass through GM_addStyle
     styles.scss        ← Sass entry; partials in styles/ (tokens, components, panel, settings, dashboard)
     settings.ts        ← Header settings entry + settings dialog
     appearance.ts      ← Seasonal theme selection and dashboard scene
-    christmas/         ← Bundled SVG artwork
+    snowfall.ts        ← Background snow, depth and wind
     confirm.ts         ← Confirmation dialog for destructive actions
     ui.ts              ← Panel build, render, event binding, report rendering
     dashboard/         ← Work dashboard: dashboard.ts (mount), pr-card, issue-panel, starred-panel, contributions-panel, panels, pin, favorites-card, search-box, chips, sso-notice

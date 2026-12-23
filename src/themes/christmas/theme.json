@@ -1,0 +1,51 @@
+{
+  "name": "Christmas Eve",
+  "schedule": { "id": "december", "name": "December only", "month": 12 },
+  "colors": {
+    "header": ["#eff6f2", "#092628"],
+    "header-text": ["#193c34", "#eff7ef"],
+    "header-muted": ["#406057", "#c1d7ce"],
+    "header-border": ["#bdcec5", "#456361"],
+    "header-hover": ["#dcece3", "#264b47"],
+    "navigation": ["#e5f1eb", "#113b3a"],
+    "highlight": ["#956008", "#ffdc89"],
+    "settings": ["#fffaeb", "#23473f"],
+    "settings-border": ["#d4bf8f", "#779483"],
+    "settings-hover": ["#fff0c4", "#335a50"],
+    "accent": ["#10644f", "#82dabb"],
+    "muted": ["#f2f7f4", "#172d2d"],
+    "border": ["#ccdcd3", "#36504a"],
+    "border-muted": ["#dce8e0", "#304743"],
+    "text": ["#172e2b", "#eff7ef"],
+    "text-muted": ["#506762", "#b6cdc3"],
+    "primary": ["#195c4e", "#195c4e"],
+    "primary-hover": ["#114536", "#114536"],
+    "hover": ["#e2efe8", "#23473f"],
+    "heat-0": ["#e9f0ec", "#243937"],
+    "heat-1": ["#b7e2cb", "#185542"],
+    "heat-2": ["#6dc398", "#248265"],
+    "heat-3": ["#26926f", "#46b68c"],
+    "heat-4": ["#0b5c47", "#82dabb"],
+    "sky": ["#cbe5f1", "#082d32"],
+    "sky-mid": ["#e1f1f5", "#205355"],
+    "horizon": ["#fff2d7", "#74aaa5"],
+    "haze": ["#e5f2ef", "#d5e8d8"],
+    "sun": ["#ffcf72", "#fff4cf"],
+    "flake": ["#4086ad", "#e7f8ff"]
+  },
+  "scene": "valley.svg",
+  "artwork": {
+    "logo": "hat.svg",
+    "garland": "lights.svg",
+    "decoration": "holly.svg",
+    "vignette": "village.svg",
+    "corner": "forest.svg"
+  },
+  "snow": {
+    "shapes": ["crystal.svg", "star.svg", "fern.svg"],
+    "count": { "light": 76, "medium": 148, "heavy": 232 },
+    "sizePx": [6, 24],
+    "fallPxPerSecond": [24, 94],
+    "windPxPerSecond": { "off": 0, "gentle": 26, "gusty": 78, "strong": 150 }
+  }
+}

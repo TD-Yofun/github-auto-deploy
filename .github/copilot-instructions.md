@@ -28,9 +28,11 @@ src/
 │   └── version-check.ts         # Compare vs latest userscript release asset; cache result; block outdated
 ├── api/
 │   └── skip-timers.ts           # MutationObserver + 3 click strategies for the gate button
+├── themes/                      # Bundled <id>/theme.json and SVGs, discovered in index.ts
 ├── ui/
 │   ├── styles.ts                # Injects compiled Sass via GM_addStyle
 │   ├── styles.scss              # Sass entry; partials in styles/ (tokens use Primer vars → light/dark)
+│   ├── appearance.ts            # Seasonal theme lifecycle, dashboard scene and snowfall.ts
 │   ├── settings.ts              # Header settings entry (.AppHeader-actions) + settings dialog
 │   ├── confirm.ts               # confirmDialog(): modal confirmation for destructive actions
 │   ├── ui.ts                    # Panel HTML/render/event binding; summary report + Markdown export
@@ -140,7 +142,8 @@ window.addEventListener('unhandledrejection', /* → log */);
 - Status (merge / CI / review chips, the CI details modal) exists **only on "My open pull requests"** (`showStatus`). The review card is a plain list and must not fetch `page_data/*` (it is 2 requests per row). `PullRequestStatus.checks` keeps every check so the modal (`ci-modal.ts`) opens from `statusCache` without another request.
 - **Organization detection**: the account switcher's list is a *lazy* `include-fragment` that is empty at page load once SSO is authorized, and an empty answer used to be cached — so search silently had no organization. Order now: setting → `copilot-chat-input-partial` embedded `props.userOrganizations` (always on the page) → switcher links / its `ajax_context_list` fragment → SSO list; an empty result is never cached.
 - **Icons**: use the shared stroke SVGs in `ui/icons.ts` (`currentColor`, so they follow light/dark), not emoji, for new UI. Titles use `.aad-title-icon`, rows `.aad-row-icon`, chips get a 12px icon via `.aad-chip .aad-icon`; transport icons (play/pause/stop) are filled. Never use GitHub's `.octicon` class (it forces `fill`).
-- **Appearance** (`ui/appearance.ts`, `ui/styles/_christmas.scss`): `appearance_theme` is `december` (default, local time), `christmas` or `github`. `appearance_motion` defaults on and honors reduced motion. `appearance_snowfall` is off/light (default)/medium/heavy. Follow GitHub’s color scheme with `light-dark()`. Keep snow behind dashboard cards or clipped to desktop repository gutters. Scope decorations to `html[data-aad-christmas]`, keep the landscape inside `#aad-dashboard`, and bundle SVGs locally. Preview with `?christmas`.
+- **Appearance** (`themes/index.ts`, `ui/appearance.ts`, `ui/styles/_themes.scss`): Vite bundles each `themes/<id>/theme.json` and its SVGs. The folder ID and optional schedule ID are persisted in `appearance_theme` (default `december`, local time). Keep `github` reserved for no theme. Scope styles to `html[data-aad-theme]` and use light/dark color pairs. See `src/themes/README.md`.
+- **Snow** (`ui/snowfall.ts`): keep one layer behind content, inside the dashboard scene or behind native GitHub surfaces. Keep crystal size fixed and vary wind speed without reversing direction. Respect `appearance_motion`, reduced motion and page visibility. Defaults for `appearance_snowfall`, `appearance_wind`, `appearance_wind_direction` and `appearance_snow_area` are light, gusty, right and full. Preview with `?christmas`.
 - **Settings dialog**: left menu (`TABS` in `ui/settings.ts`: Monitoring / Dashboard / Appearance / About) + panes, WAI-ARIA tabs (roving `tabindex`, ←/→/↑/↓/Home/End, selection follows focus), remembers the last pane, menu becomes a top row below 600 px. Add a setting = add it to the right pane's `body()`.
 - **Modals** (settings, CI details): use the shared `.aad-modal-overlay` (dim + `backdrop-filter: blur`, `overscroll-behavior: contain`) and call `lockScroll()` when opening / `unlockScroll()` when closing (`ui/scroll-lock.ts`, reference-counted; only unlock if an overlay was actually removed). A Turbo navigation removes the overlay without calling close, so the lock also resets itself on `turbo:load` / `turbo:render` / `pageshow` when no overlay is left.
 - Empty/error states always go through `renderEmptyState()` (icon + title + message), never a bare text line.

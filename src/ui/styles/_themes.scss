@@ -1,0 +1,316 @@
+@mixin lights {
+  content: '';
+  pointer-events: none;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 490px;
+  height: 60px;
+  margin: -14px auto;
+  align-self: center;
+  background: var(--aad-theme-garland, none) center top / contain no-repeat;
+  animation: var(--aad-lights, none);
+}
+
+@media screen {
+  html[data-aad-theme] {
+    // The signed-out header and its wrapper both force dark mode on light pages.
+    [data-color-mode]:has(> header.HeaderMktg), header.HeaderMktg:not(.open) { color-scheme: inherit !important; }
+
+    // React GlobalNav and older AppHeader. Leave dialogs, menus and search results alone.
+    :is(header.GlobalNav, header[class*="appHeader"], .AppHeader, .preview-header, header.HeaderMktg) {
+      background-color: var(--aad-theme-header) !important;
+      border-bottom-color: var(--aad-theme-header-border);
+      color: var(--aad-theme-header-text);
+
+      &.preview-header > span { color: var(--aad-theme-header-muted); }
+      &.HeaderMktg {
+        :is(a[aria-label="Homepage"], button[aria-label="Toggle navigation"], [class*="Button--subtle"], kbd) {
+          color: var(--aad-theme-header-text);
+        }
+        @media (min-width: 1012px) {
+          :is([class^="Button__"], [class^="NavLink__"]) {
+            color: var(--aad-theme-header-text);
+            &:hover, &[aria-expanded="true"] { background: var(--aad-theme-header-hover); }
+          }
+        }
+        [class*="Button--label"] { color: inherit; }
+        [class*="Button--primary"] {
+          background: var(--aad-theme-accent);
+          color: light-dark(white, var(--aad-theme-header));
+        }
+        [class*="searchSlot"] button {
+          background: light-dark(white, var(--aad-theme-header));
+          border-color: var(--aad-theme-header-border);
+          [class^="label__"] { color: var(--aad-theme-header-muted); }
+          kbd { border-color: var(--aad-theme-header-border); box-shadow: none; }
+        }
+      }
+
+      &:not(.HeaderMktg) :is(a, button, [role="button"]):not(:is(dialog, [role="menu"], [role="dialog"], [popover], .Overlay, .dropdown-menu, [role="listbox"]) *) {
+        color: var(--aad-theme-header-text);
+        --fgColor-default: var(--aad-theme-header-text);
+        --fgColor-muted: var(--aad-theme-header-muted);
+        --button-default-fgColor-rest: var(--aad-theme-header-text);
+        --button-default-bgColor-rest: transparent;
+        --button-default-borderColor-rest: var(--aad-theme-header-border);
+        --control-transparent-bgColor-hover: var(--aad-theme-header-hover);
+        --button-default-bgColor-hover: var(--aad-theme-header-hover);
+        --borderColor-default: var(--aad-theme-header-border);
+        &:hover { background-color: var(--aad-theme-header-hover); }
+        &:focus-visible { outline-color: var(--aad-theme-highlight); }
+      }
+
+      :is(a:has(.octicon-mark-github), .AppHeader-logo, a[aria-label="Homepage"]) {
+        position: relative;
+        overflow: visible;
+        &::after {
+          content: '';
+          position: absolute;
+          pointer-events: none;
+          top: -14px;
+          left: -5px;
+          width: 45px;
+          height: 26px;
+          background: var(--aad-theme-logo, none) center / contain no-repeat;
+        }
+      }
+      #aad-settings-entry {
+        color: var(--aad-theme-highlight);
+        background: var(--aad-theme-settings);
+        border-color: var(--aad-theme-settings-border);
+        &:hover { background: var(--aad-theme-settings-hover); }
+      }
+    }
+
+    // Only use leftover flex space. Long repository names and narrow screens take priority.
+    @media (min-width: 768px) {
+      :is(.GlobalNav, header[class*="appHeader"]) :is(nav[data-component="Breadcrumbs"], nav[aria-label="Breadcrumbs"], [class*="center__"]:not(:has(nav)))::after,
+      .AppHeader-globalBar-start::after,
+      .preview-header::after { @include lights; }
+    }
+    // Some public views (including workflow lists) only have the signed-out header.
+    @media (min-width: 1200px) {
+      body:not(:has(header.GlobalNav)) header.HeaderMktg [class*="ctaContainer__"]::before { @include lights; }
+    }
+    :is(.GlobalNav, header[class*="appHeader"], .AppHeader) {
+      :is(nav[aria-label="Repository"], nav:has(a[data-tab-item="code"]), .AppHeader-localBar) {
+        background-color: var(--aad-theme-navigation);
+        --fgColor-default: var(--aad-theme-header-text);
+        --fgColor-muted: var(--aad-theme-header-muted);
+        --borderColor-accent-emphasis: var(--aad-theme-highlight);
+        --underlineNav-borderColor-active: var(--aad-theme-highlight);
+        --control-transparent-bgColor-hover: var(--aad-theme-header-hover);
+        [aria-current]::after { background-color: var(--aad-theme-highlight); }
+        @media (min-width: 1024px) {
+          > ul::after {
+            content: '';
+            flex: 1 1 0;
+            align-self: stretch;
+            pointer-events: none;
+            background: var(--aad-theme-vignette, none) right bottom / contain no-repeat;
+          }
+        }
+      }
+    }
+
+    // Native repository, PR, issue and action views. No global overrides of Primer status colors.
+    :is(main, run-summary, #repo-content-pjax-container) {
+      :is(.bgColor-muted.rounded-top-2:has([data-testid="latest-commit"]), [id$="-list-view-metadata"]) {
+        background-color: var(--aad-theme-muted) !important;
+        border-color: var(--aad-theme-border) !important;
+      }
+      :is([data-testid="latest-commit"], [data-component="PageHeader"], .gh-header-title) a:hover {
+        color: var(--aad-theme-accent);
+      }
+      :is(.file-header, .timeline-comment-header, .Box-header, [data-component="Table.Head"]) {
+        background-color: var(--aad-theme-muted);
+      }
+      :is(.Box-row--focus-gray:hover, .react-directory-row:hover, [data-listview-item]:hover) {
+        background-color: var(--aad-theme-hover);
+      }
+      :is([class*="SidebarSection"] h2[data-component="Heading"], .gh-header-title, h1[class*="inlineTitle"] [class*="markdownTitle"]) {
+        color: var(--aad-theme-accent);
+      }
+      :is(.gh-header-meta, .PageHeader, [data-component="PageHeader"]) {
+        --fgColor-accent: var(--aad-theme-accent);
+      }
+      :is([data-testid="header-title"], [data-component="PH_Title"], .PageHeader-title) {
+        color: var(--aad-theme-accent);
+      }
+      :is(.UnderlineNav, [data-component="UnderlineNav"]) [aria-current="page"]::after {
+        background-color: var(--aad-theme-accent);
+      }
+      :is(.ActionListItem--navActive, [data-component="Sidebar.Item"] > [aria-current="page"]) {
+        background-color: var(--aad-theme-muted);
+        &::before { background-color: var(--aad-theme-accent); }
+      }
+    }
+
+    // A light wash near the navigation fades into GitHub's native reading surface.
+    main:is(#ui-service-main-content, #js-repo-pjax-container, :has(#repo-content-pjax-container, run-summary)) {
+      background-image: linear-gradient(var(--aad-theme-muted), transparent 240px);
+    }
+    // The repository overview and PR conversation use a centered 1280px column.
+    @media (min-width: 1400px) {
+      body:has(#repos-split-pane-content > .container-xl, #diff-comparison-viewer-container.container-xl) {
+        &::before, &::after {
+          content: '';
+          position: fixed;
+          pointer-events: none;
+          bottom: 0;
+          width: min(156px, 50vw - 656px);
+          aspect-ratio: 156 / 210;
+          background: var(--aad-theme-corner, none) bottom left / contain no-repeat;
+        }
+        &::before { left: 0; }
+        &::after { right: 0; transform: scaleX(-1); }
+      }
+    }
+
+    :is(#aad-dashboard, #aad-panel, #aad-tab, .aad-modal-overlay) {
+      --aad-bg-inset: var(--aad-theme-muted);
+      --aad-border: var(--aad-theme-border);
+      --aad-border-muted: var(--aad-theme-border-muted);
+      --aad-accent: var(--aad-theme-accent);
+      --aad-fg: var(--aad-theme-text);
+      --aad-fg-muted: var(--aad-theme-text-muted);
+      --aad-primary-bg: var(--aad-theme-primary);
+      --aad-primary-bg-hover: var(--aad-theme-primary-hover);
+      --aad-bg-hover: var(--aad-theme-hover);
+    }
+
+    #aad-header, .aad-st-header {
+      background: var(--aad-theme-header);
+      color: var(--aad-theme-header-text);
+      .aad-title-icon, .aad-icon-btn { color: var(--aad-theme-highlight); }
+      .aad-icon-btn:hover { background: var(--aad-theme-header-hover); }
+    }
+
+    #aad-dashboard {
+      --aad-heat-0: var(--aad-theme-heat-0);
+      --aad-heat-1: var(--aad-theme-heat-1);
+      --aad-heat-2: var(--aad-theme-heat-2);
+      --aad-heat-3: var(--aad-theme-heat-3);
+      --aad-heat-4: var(--aad-theme-heat-4);
+      position: relative;
+      isolation: isolate;
+      max-width: none;
+      min-height: calc(100svh - 64px);
+      padding: 30px max(24px, (100% - 1392px) / 2) 12vh;
+      background: var(--aad-theme-sky);
+
+      .aad-card, .aad-search-input { box-shadow: 0 5px 16px -3px #001a1f30; }
+      .aad-card { max-height: min(62vh, 690px); }
+      .aad-work { align-self: start; }
+      .aad-card-header { padding-block: 15px; }
+      .aad-card-header::after {
+        content: '';
+        flex: 0 0 42px;
+        height: 32px;
+        margin-block: -6px;
+        background: var(--aad-theme-decoration, none) center / contain no-repeat;
+      }
+      .aad-count { padding: 1px 8px; border-radius: 12px; font-size: 12px; background: var(--aad-bg-hover); }
+      .aad-search-input { min-height: 46px; border-radius: 10px; }
+      .aad-work-tab { padding-block: 15px; font-size: 14px; }
+      .aad-work-tab.is-active { color: var(--aad-accent); border-bottom-color: currentColor; }
+      .aad-tab.is-active { color: #fff; background: var(--aad-theme-primary); }
+      .aad-tab.is-active .aad-tab-count { background: transparent; }
+      .aad-card-header .aad-title-icon, .aad-count { color: var(--aad-accent); }
+      @media (max-width: 859px) {
+        padding: 16px 12px 190px;
+        .aad-card:not(.aad-work) { min-height: 200px; max-height: 36vh; }
+      }
+    }
+  }
+}
+
+#aad-theme-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  // Fixed snowfall must stay inside the landscape when the header is visible.
+  clip-path: inset(0);
+  #aad-winter-sky {
+    stop:nth-child(1) { stop-color: var(--aad-theme-sky); }
+    stop:nth-child(2) { stop-color: var(--aad-theme-sky-mid); }
+    stop:nth-child(3) { stop-color: var(--aad-theme-horizon); }
+    stop:nth-child(4) { stop-color: var(--aad-theme-haze); }
+  }
+  .aad-sun { fill: var(--aad-theme-sun); }
+  > svg {
+    display: block;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max(100%, 840px);
+    height: min(calc(100% + 64px), max(65vw, 510px));
+  }
+  @media (max-width: 859px) {
+    > svg {
+      left: auto;
+      right: 0;
+      transform: none;
+      width: max(100%, clamp(540px, 174vw, 820px));
+      height: clamp(320px, 100vw, 480px);
+    }
+  }
+}
+
+@media print {
+  #aad-theme-scene { display: none; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-aad-motion="animated"] {
+    --aad-lights: aad-glow 4s ease-in-out infinite alternate;
+    .aad-cat-tail { animation: aad-sway 8s ease-in-out infinite; }
+    #aad-snowfall { display: block; }
+  }
+}
+
+// Keep snow behind native content, above the page background. On the dashboard
+// the landscape already forms a stacking context underneath the cards.
+body:has(> #aad-snowfall) { isolation: isolate; }
+body > #aad-snowfall { z-index: -1; opacity: .7; }
+:where(html[data-aad-theme] main) :where(
+  table, .markdown-body, .file, [id$="-list-view-container"], .js-checks-log,
+  [data-testid="issue-viewer-container"], [data-testid="diff-file"]
+) {
+  background-color: var(--bgColor-default, light-dark(white, #0d1117));
+}
+
+#aad-snowfall {
+  display: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  &[data-area="edges"] {
+    mask-image: linear-gradient(to right, black, transparent 12%, transparent 88%, black);
+  }
+  i {
+    position: absolute;
+    inset: 0 auto auto 0;
+    aspect-ratio: 1;
+    transform: translateY(-100%);
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--aad-theme-flake);
+      mask: var(--crystal) center / contain no-repeat;
+    }
+  }
+}
+
+@keyframes aad-glow { from { opacity: .78; } to { opacity: 1; } }
+@keyframes aad-sway {
+  0%, 72%, 100% { transform: rotate(0); }
+  82%, 94% { transform: rotate(8deg); }
+  88% { transform: rotate(2deg); }
+}

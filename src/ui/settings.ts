@@ -3,6 +3,7 @@
  * Changes are applied immediately (no Save button), matching GitHub's own toggles.
  */
 import { INTERVAL_MAX, INTERVAL_MIN, isPanelEnabled, normalizeInterval, saveConfigField, type Config } from '../core/config';
+import { themeChoices } from '../themes';
 import { parseOrganizations } from '../core/organizations';
 import { checkLatestVersion, getCurrentVersion, type VersionCheckResult } from '../core/version-check';
 import { renderUpdateNotice } from './update-notice';
@@ -196,21 +197,20 @@ const TABS: Tab[] = [
       <div class="aad-st-row">
         <div class="aad-st-label">
           <label for="aad-st-theme">Theme</label>
-          <p>Christmas Eve follows GitHub’s light or dark theme. December only uses your local calendar.</p>
+          <p>Themes follow GitHub’s light or dark mode. Seasonal dates use local time.</p>
         </div>
         <div class="aad-st-control">
           <select id="aad-st-theme">
             <option value="github">GitHub default</option>
-            <option value="christmas">Christmas Eve</option>
-            <option value="december">December only</option>
+            ${Array.from(themeChoices, ([id, choice]) => `<option value="${id}">${esc(choice.name)}</option>`).join('')}
           </select>
         </div>
       </div>
-      ${toggleRow('aad-st-motion', 'Holiday animations', 'Snowfall, softly glowing lights and a swaying tail. Respects your system’s reduced motion setting.', config.themeMotion)}
+      ${toggleRow('aad-st-motion', 'Holiday animations', 'Respects your system’s reduced motion setting.', config.themeMotion)}
       <div class="aad-st-row">
         <div class="aad-st-label">
           <label for="aad-st-snowfall">Snowfall</label>
-          <p>Behind dashboard cards and in repository page margins. Choose Off to keep just the lights and tail animation.</p>
+          <p>Set the density or turn off snow independently.</p>
         </div>
         <div class="aad-st-control">
           <select id="aad-st-snowfall">
@@ -218,6 +218,36 @@ const TABS: Tab[] = [
             <option value="light">Light</option>
             <option value="medium">Medium</option>
             <option value="heavy">Heavy</option>
+          </select>
+        </div>
+      </div>
+      <div class="aad-st-row">
+        <div class="aad-st-label">
+          <label for="aad-st-wind">Wind</label>
+          <p>Gusts vary in strength. Off means vertical snow.</p>
+        </div>
+        <div class="aad-st-control">
+          <select id="aad-st-wind">
+            <option value="off">Off</option>
+            <option value="gentle">Gentle</option>
+            <option value="gusty">Gusty</option>
+            <option value="strong">Strong</option>
+          </select>
+          <select id="aad-st-windDirection" aria-label="Wind direction">
+            <option value="right">To the right</option>
+            <option value="left">To the left</option>
+          </select>
+        </div>
+      </div>
+      <div class="aad-st-row">
+        <div class="aad-st-label">
+          <label for="aad-st-snowArea">Snow coverage</label>
+          <p>Snow falls behind the page content.</p>
+        </div>
+        <div class="aad-st-control">
+          <select id="aad-st-snowArea">
+            <option value="full">Full screen</option>
+            <option value="edges">Edges only</option>
           </select>
         </div>
       </div>`,
@@ -316,22 +346,36 @@ function buildDialog(): HTMLDivElement {
     onChange('organizations');
   });
 
-  const bindSelect = <K extends 'theme' | 'snowfall'>(key: K) => {
+  const syncWeatherControls = () => {
+    const available = !!themeChoices.get(config.theme)?.theme.snow && config.themeMotion;
+    $<HTMLSelectElement>('aad-st-snowfall').disabled = !available;
+    $<HTMLSelectElement>('aad-st-windDirection').disabled = !available || config.snowfall === 'off' || config.wind === 'off';
+    for (const key of ['wind', 'snowArea']) {
+      $<HTMLSelectElement>(`aad-st-${key}`).disabled = !available || config.snowfall === 'off';
+    }
+  };
+  const bindSelect = <K extends 'theme' | 'snowfall' | 'wind' | 'windDirection' | 'snowArea'>(key: K) => {
     const select = $<HTMLSelectElement>(`aad-st-${key}`);
     select.value = config[key];
     select.addEventListener('change', () => {
       config[key] = select.value as Config[K];
+      syncWeatherControls();
       saveConfigField(key, config[key]);
       onChange(key);
     });
   };
   bindSelect('theme');
   bindSelect('snowfall');
+  bindSelect('wind');
+  bindSelect('windDirection');
+  bindSelect('snowArea');
+  syncWeatherControls();
 
   const bind = (id: string, key: 'saveLog' | 'homeDashboard' | 'themeMotion') => {
     const input = $<HTMLInputElement>(id);
     input.addEventListener('change', () => {
       config[key] = input.checked;
+      if (key === 'themeMotion') syncWeatherControls();
       saveConfigField(key, input.checked);
       onChange(key);
     });

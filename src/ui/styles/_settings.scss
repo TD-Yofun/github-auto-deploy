@@ -197,7 +197,11 @@
   .aad-st-tab.is-active { box-shadow: inset 0 -2px 0 var(--aad-accent); }
 }
 
-#aad-st-theme, #aad-st-snowfall {
+#aad-st-pane-appearance .aad-st-row { padding-block: 6px; }
+#aad-st-pane-appearance select {
+  min-width: 132px;
+  &#aad-st-wind, &#aad-st-windDirection { min-width: 0; }
+  &:disabled { opacity: .55; }
   max-width: 100%;
   padding: 6px 8px;
   border: 1px solid var(--aad-border);
@@ -208,5 +212,5 @@
   &:focus-visible { outline: 2px solid var(--aad-focus); }
 }
 @media (max-width: 480px) {
-  #aad-st-pane-appearance .aad-st-row:first-of-type { flex-direction: column; gap: 4px; }
+  #aad-st-pane-appearance .aad-st-row:has(select) { flex-direction: column; gap: 4px; }
 }

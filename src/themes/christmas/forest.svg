@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 210">
+  <style>
+    .fir{fill:#337465}.snow{fill:#deeeeb}.hill{fill:#bcded8}.bank{fill:#ebf5f4}
+    @media(prefers-color-scheme:dark){.fir{fill:#2f675c}.snow{fill:#92bdb8}.hill{fill:#254a47}.bank{fill:#355b58}}
+  </style>
+  <defs>
+    <g id="tree">
+      <path class="fir" d="M0-142Q-5-116-17-98l7-2-13 28 8-3-16 33 10-4-17 34L-3-6v8h6v-8l35-6-17-34 10 4-16-33 8 3-13-28 7 2Q5-116 0-142"/>
+      <path class="snow" d="M0-142Q-5-116-17-98l9-5 7-16 5 7zm-10 44-13 26 12-7 6-12-3 1zm-6 25-15 31 13-7 8-18-6 4zm-6 29-16 32 14-7 10-22-7 5z"/>
+    </g>
+    <path id="star" fill="#f2bb5d" d="M0-7 1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z"/>
+  </defs>
+  <path class="hill" d="M0 145q50 8 96 43l60 22H0Z"/>
+  <use href="#tree" transform="translate(80 181) scale(.58)" opacity=".65"/>
+  <use href="#tree" transform="translate(20 173) scale(1.05)"/>
+  <use href="#star" x="20" y="19"/>
+  <use href="#star" x="66" y="64"/>
+  <path d="M6 73q19 10 30-5M0 103q24 8 42-6M0 133q26 4 52-10" fill="none" stroke="#dfa940" stroke-width="1.5"/>
+  <g fill="#ffd984"><circle cx="11" cy="75" r="3"/><circle cx="31" cy="73" r="3"/><circle cx="18" cy="105" r="3"/><circle cx="37" cy="100" r="3"/><circle cx="8" cy="134" r="3"/><circle cx="31" cy="131" r="3"/></g>
+  <path class="bank" d="M0 161q70 4 156 49H0Z"/>
+  <use href="#tree" transform="translate(53 195) scale(.4)"/>
+</svg>

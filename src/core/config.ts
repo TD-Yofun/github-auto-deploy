@@ -1,14 +1,19 @@
 /**
  * Persistent config via GM_getValue / GM_setValue
  */
-export type Theme = 'github' | 'christmas' | 'december';
+import { themeChoices, type Theme } from '../themes';
 
-export type Snowfall = 'off' | 'light' | 'medium' | 'heavy';
+type Snow = NonNullable<Theme['snow']>;
+export type Snowfall = 'off' | keyof Snow['count'];
+export type Wind = keyof Snow['windPxPerSecond'];
 
 export interface Config {
-  theme: Theme;
+  theme: string;
   themeMotion: boolean;
   snowfall: Snowfall;
+  wind: Wind;
+  windDirection: 'left' | 'right';
+  snowArea: 'full' | 'edges';
   /** Fallback poll interval (seconds) while monitoring a run. */
   interval: number;
   /** Show the log-file hint in the run panel (logs are always persisted). */
@@ -30,6 +35,9 @@ const STORAGE_KEYS: Record<keyof Config, string> = {
   theme: 'appearance_theme',
   themeMotion: 'appearance_motion',
   snowfall: 'appearance_snowfall',
+  wind: 'appearance_wind',
+  windDirection: 'appearance_wind_direction',
+  snowArea: 'appearance_snow_area',
   interval: 'interval',
   saveLog: 'save_log',
   panelVisible: 'panel_visible',
@@ -54,9 +62,13 @@ function normalizePanels(value: unknown): Record<string, boolean> {
 export function loadConfig(): Config {
   const theme = GM_getValue<unknown>(STORAGE_KEYS.theme, 'december');
   const snowfall = GM_getValue<unknown>(STORAGE_KEYS.snowfall, 'light');
+  const wind = GM_getValue<unknown>(STORAGE_KEYS.wind, 'gusty');
   return {
+    windDirection: GM_getValue<unknown>(STORAGE_KEYS.windDirection, 'right') === 'left' ? 'left' : 'right',
+    wind: wind === 'off' || wind === 'gentle' || wind === 'strong' ? wind : 'gusty',
+    snowArea: GM_getValue<unknown>(STORAGE_KEYS.snowArea, 'full') === 'edges' ? 'edges' : 'full',
     snowfall: snowfall === 'off' || snowfall === 'medium' || snowfall === 'heavy' ? snowfall : 'light',
-    theme: theme === 'github' || theme === 'christmas' ? theme : 'december',
+    theme: typeof theme === 'string' && (theme === 'github' || themeChoices.has(theme)) ? theme : 'december',
     themeMotion: GM_getValue(STORAGE_KEYS.themeMotion, true),
     interval: normalizeInterval(GM_getValue(STORAGE_KEYS.interval, INTERVAL_DEFAULT)),
     saveLog: GM_getValue(STORAGE_KEYS.saveLog, false),

@@ -62,7 +62,16 @@
 
 GitHub 顶部 header 图标区（Issues / Pull requests / Inbox 旁）新增了设置入口；运行面板标题栏和 Tampermonkey 菜单（**⚙ Settings**）打开的是同一个对话框。修改即时生效。对话框左侧是菜单、右侧是所选内容：**Monitoring**（轮询间隔、日志提示）、**Dashboard**（工作面板开关、组织）、**Appearance**（主题与动画）和 **About**（版本、链接）；下次打开会停在上次使用的菜单，窄屏时菜单变成顶部标签行（方向键 / Home / End 切换）。
 
-**Settings → Appearance** 默认选择 **December only**，按本地时间在每年 12 月自动启用「平安夜」。选择 **Christmas Eve** 可全年开启，选择 **GitHub default** 可关闭。主题跟随 GitHub 的明暗模式，浅色下显示薄荷绿导航和晨光雪山，深色下显示松绿导航和月夜森林。**Snowfall** 提供 **Off**（关闭）、**Light**（默认小雪）、**Medium**（中雪）、**Heavy**（大雪）四档。雪花在工作面板卡片背后飘落，在仓库、PR、Issues 和 Actions 页面只出现在两侧边距。窗口宽度小于 1012px 时隐藏两侧飘雪。代码、差异和日志保留原生配色。**Holiday animations** 可统一开关飘雪、灯光和猫尾动画。系统开启「减少动态效果」时，动画自动停用。所有插画均随脚本打包。
+**Settings → Appearance** 默认选择 **December only**，按本地时间在每年 12 月自动启用「平安夜」。选择 **Christmas Eve** 可全年开启，选择 **GitHub default** 可关闭。主题跟随 GitHub 的明暗模式，浅色下显示薄荷绿导航和晨光雪山，深色下显示松绿导航和月夜森林。飘雪铺满 GitHub 背景，覆盖仓库首页、PR、Issues 和 Actions 等页面。卡片、文件列表和代码显示在雪花前方。**Holiday animations** 可统一开关飘雪、灯光和猫尾动画。系统开启「减少动态效果」时，动画自动停用。所有插画均随脚本打包。
+
+| 设置 | 选项 |
+|---|---|
+| Snowfall（雪量） | Off 关闭、Light 小雪（默认）、Medium 中雪、Heavy 大雪 |
+| Wind（风力） | Off 垂直落雪、Gentle 微风、Gusty 阵风（默认）、Strong 强风 |
+| Wind direction（风向） | To the right 向右（默认）、To the left 向左。阵风只改变风力，风向保持不变。 |
+| Snow coverage（范围） | Full screen 满屏背景（默认）、Edges only 仅两侧 |
+
+每片雪花落下时都保持自身大小。远处的雪花细小、下落慢，近处的雪花更大、下落快。新增主题可参照[圣诞主题配置](src/themes/christmas/theme.json)和[主题开发说明](src/themes/README.md)。
 
 | 设置项 | 说明 |
 |--------|------|
@@ -229,12 +238,15 @@ src/
     version-check.ts   ← 与最新 GitHub Release 比对，结果缓存
   api/
     skip-timers.ts     ← MutationObserver + 3 种 DOM 点击策略
+  themes/
+    index.ts           ← 自动发现主题并生成 CSS 变量
+    christmas/         ← theme.json 和本地 SVG 插画
   ui/
     styles.ts          ← 通过 GM_addStyle 注入编译后的 Sass
     styles.scss        ← Sass 入口；分模块样式位于 styles/（tokens、components、panel、settings、dashboard）
     settings.ts        ← 顶部设置入口 + 设置对话框
     appearance.ts      ← 节日主题切换与首页雪景
-    christmas/         ← 内置 SVG 插画
+    snowfall.ts        ← 背景飘雪、远近层次和阵风
     confirm.ts         ← 危险操作的确认弹框
     ui.ts              ← 面板构建、渲染、事件绑定、报告渲染
     dashboard/         ← 工作面板：dashboard.ts（挂载）、pr-card、issue-panel、starred-panel、contributions-panel、panels、pin、favorites-card、search-box、chips、sso-notice
