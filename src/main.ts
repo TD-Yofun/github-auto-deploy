@@ -16,6 +16,7 @@ import { scheduleTick, cancelTick } from './core/scheduler';
 import { findDeploymentTrigger, trySkipWaitTimers, observeSkipButton } from './api/skip-timers';
 import { checkLatestVersion, getCurrentVersion, type VersionCheckResult } from './core/version-check';
 import { injectStyles } from './ui/styles';
+import { applyAppearance } from './ui/appearance';
 import {
   buildUI, renderRunInfo, renderToggle, renderCounters,
   setStatus, addLog, restoreLogsToPanel, generateSummary, applyLogHint,
@@ -569,10 +570,11 @@ function checkPage(): void {
   const params = parseUrl();
   const onTarget = !!params && isDeployPRDPage();
 
+  mountDashboard(versionGate === 'ok' && location.pathname === '/' && config.homeDashboard, config.organizations, config.panels);
+  applyAppearance(versionGate === 'ok' ? config : null);
+
   if (!onTarget) {
     if (el) teardownPanel();
-    const onHome = location.pathname === '/';
-    mountDashboard(versionGate === 'ok' && onHome && config.homeDashboard, config.organizations, config.panels);
     return;
   }
 
@@ -581,7 +583,6 @@ function checkPage(): void {
     if (el) teardownPanel();
     buildPanelFor(params!);
   }
-  mountDashboard(false, config.organizations);
 }
 
 // ── Settings ───────────────────────────────────────────────
@@ -593,6 +594,11 @@ function onConfigChange(key: keyof Config): void {
       break;
     case 'homeDashboard':
       checkPage();
+      break;
+    case 'theme':
+    case 'themeMotion':
+    case 'snowfall':
+      applyAppearance(versionGate === 'ok' ? config : null);
       break;
     case 'panels':
       updateDashboardPanels(config.panels);

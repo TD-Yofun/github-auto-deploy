@@ -1,5 +1,6 @@
 import './preview.scss';
 import { injectStyles } from './ui/styles';
+import { applyAppearance } from './ui/appearance';
 import { initSettings, setUpdateRequired } from './ui/settings';
 import { buildUI } from './ui/ui';
 import { mountDashboard, updateDashboardPanels } from './ui/dashboard/dashboard';
@@ -18,6 +19,7 @@ Object.assign(globalThis, {
 
 // ── Fixtures served by a fake fetch (same shapes as GitHub's embedded JSON / page_data) ──
 const params = new URLSearchParams(location.search);
+if (params.has('christmas')) store.set('appearance_theme', 'christmas');
 if (!params.has('empty')) store.set('favorite_repos', ['Talkdesk/atlas-apps-configuration', 'Talkdesk/api-gw-configuration', 'Talkdesk/insurer-360-app', 'Talkdesk/client-profile']);
 if (!params.has('empty')) store.set('favorite_tags', { 'talkdesk/atlas-apps-configuration': ['config', 'prod'], 'talkdesk/api-gw-configuration': ['config'], 'talkdesk/insurer-360-app': ['frontend'] });
 const sso = params.has('sso'); // ?sso → organization SSO not authorized (empty results + banner)
@@ -135,8 +137,6 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
     const created = [issue(560, 'Document the release checklist', 'TD-Yofun/github-auto-deploy', [], 1)];
     const wanted = q.includes('author:') ? created : assigned;
     const results = sso ? (wanted === created ? created : []) : empty ? [] : wanted;
-    return delay(page({ issuesDashboardSurfaceContentRoute: { results, pageInfo: { totalCount: results.length } }, issuesDashboardSurfaceLayoutRoute: ssoLayout }), 250);
-  }
     if (issueSearch) {
       const hits = results.map((r) => {
         const [owner_login, name] = r.repoNameWithOwner.split('/');
@@ -147,6 +147,8 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
       });
       return delay(page({ blackbirdSearchRoute: { type: 'issues', logged_in: true, results: hits, result_count: hits.length } }));
     }
+    return delay(page({ issuesDashboardSurfaceContentRoute: { results, pageInfo: { totalCount: results.length } }, issuesDashboardSurfaceLayoutRoute: ssoLayout }), 250);
+  }
   if (url.pathname === '/search') {
     const keyword = q.replace(/(?:org|user):\S+/g, '').trim().toLowerCase();
     const owners = [...q.matchAll(/(?:org|user):(\S+)/g)].map((m) => m[1].toLowerCase());
@@ -171,6 +173,8 @@ const config = loadConfig();
 initSettings(config, (key) => {
   if (key === 'homeDashboard') mountDashboard(config.homeDashboard, config.organizations, config.panels);
   if (key === 'panels') updateDashboardPanels(config.panels);
+  applyAppearance(config);
 }, setUpdateRequired);
 mountDashboard(true, 'Talkdesk', config.panels);
+applyAppearance(config);
 if (params.has('panel')) buildUI('123456789', config);

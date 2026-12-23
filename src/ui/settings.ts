@@ -8,14 +8,14 @@ import { checkLatestVersion, getCurrentVersion, type VersionCheckResult } from '
 import { renderUpdateNotice } from './update-notice';
 import { esc } from '../utils/helpers';
 import { PANEL_DEFINITIONS } from './dashboard/panels';
-import { CHECK_ICONS, ICON_ACTIVITY, ICON_CLOSE, ICON_HOME, ICON_INFO, ICON_SETTINGS } from './icons';
+import { CHECK_ICONS, ICON_ACTIVITY, ICON_CLOSE, ICON_HOME, ICON_INFO, ICON_SETTINGS, ICON_STAR } from './icons';
 import { lockScroll, unlockScroll } from './scroll-lock';
 
 const ENTRY_ID = 'aad-settings-entry';
 const OVERLAY_ID = 'aad-settings-overlay';
 const REPO_URL = 'https://github.com/TD-Yofun/github-auto-deploy';
 
-type TabId = 'monitoring' | 'dashboard' | 'about';
+type TabId = 'monitoring' | 'dashboard' | 'appearance' | 'about';
 
 let config: Config;
 let onChange: (key: keyof Config) => void = () => {};
@@ -188,6 +188,41 @@ const TABS: Tab[] = [
       ${PANEL_DEFINITIONS.map((def) => toggleRow(`aad-st-panel-${def.id}`, def.title, def.description, isPanelEnabled(config.panels, def.id))).join('')}`,
   },
   {
+    id: 'appearance',
+    label: 'Appearance',
+    icon: ICON_STAR,
+    description: 'Choose how GitHub looks in this browser.',
+    body: () => `
+      <div class="aad-st-row">
+        <div class="aad-st-label">
+          <label for="aad-st-theme">Theme</label>
+          <p>Christmas Eve follows GitHub’s light or dark theme. December only uses your local calendar.</p>
+        </div>
+        <div class="aad-st-control">
+          <select id="aad-st-theme">
+            <option value="github">GitHub default</option>
+            <option value="christmas">Christmas Eve</option>
+            <option value="december">December only</option>
+          </select>
+        </div>
+      </div>
+      ${toggleRow('aad-st-motion', 'Holiday animations', 'Snowfall, softly glowing lights and a swaying tail. Respects your system’s reduced motion setting.', config.themeMotion)}
+      <div class="aad-st-row">
+        <div class="aad-st-label">
+          <label for="aad-st-snowfall">Snowfall</label>
+          <p>Behind dashboard cards and in repository page margins. Choose Off to keep just the lights and tail animation.</p>
+        </div>
+        <div class="aad-st-control">
+          <select id="aad-st-snowfall">
+            <option value="off">Off</option>
+            <option value="light">Light</option>
+            <option value="medium">Medium</option>
+            <option value="heavy">Heavy</option>
+          </select>
+        </div>
+      </div>`,
+  },
+  {
     id: 'about',
     label: 'About',
     icon: ICON_INFO,
@@ -281,7 +316,19 @@ function buildDialog(): HTMLDivElement {
     onChange('organizations');
   });
 
-  const bind = (id: string, key: 'saveLog' | 'homeDashboard') => {
+  const bindSelect = <K extends 'theme' | 'snowfall'>(key: K) => {
+    const select = $<HTMLSelectElement>(`aad-st-${key}`);
+    select.value = config[key];
+    select.addEventListener('change', () => {
+      config[key] = select.value as Config[K];
+      saveConfigField(key, config[key]);
+      onChange(key);
+    });
+  };
+  bindSelect('theme');
+  bindSelect('snowfall');
+
+  const bind = (id: string, key: 'saveLog' | 'homeDashboard' | 'themeMotion') => {
     const input = $<HTMLInputElement>(id);
     input.addEventListener('change', () => {
       config[key] = input.checked;
@@ -291,6 +338,7 @@ function buildDialog(): HTMLDivElement {
   };
   bind('aad-st-savelog', 'saveLog');
   bind('aad-st-home', 'homeDashboard');
+  bind('aad-st-motion', 'themeMotion');
   PANEL_DEFINITIONS.forEach((def) => {
     const input = $<HTMLInputElement>(`aad-st-panel-${def.id}`);
     input.addEventListener('change', () => {

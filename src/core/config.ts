@@ -1,7 +1,14 @@
 /**
  * Persistent config via GM_getValue / GM_setValue
  */
+export type Theme = 'github' | 'christmas' | 'december';
+
+export type Snowfall = 'off' | 'light' | 'medium' | 'heavy';
+
 export interface Config {
+  theme: Theme;
+  themeMotion: boolean;
+  snowfall: Snowfall;
   /** Fallback poll interval (seconds) while monitoring a run. */
   interval: number;
   /** Show the log-file hint in the run panel (logs are always persisted). */
@@ -20,6 +27,9 @@ export const INTERVAL_MAX = 300;
 export const INTERVAL_DEFAULT = 15;
 
 const STORAGE_KEYS: Record<keyof Config, string> = {
+  theme: 'appearance_theme',
+  themeMotion: 'appearance_motion',
+  snowfall: 'appearance_snowfall',
   interval: 'interval',
   saveLog: 'save_log',
   panelVisible: 'panel_visible',
@@ -42,7 +52,12 @@ function normalizePanels(value: unknown): Record<string, boolean> {
 }
 
 export function loadConfig(): Config {
+  const theme = GM_getValue<unknown>(STORAGE_KEYS.theme, 'december');
+  const snowfall = GM_getValue<unknown>(STORAGE_KEYS.snowfall, 'light');
   return {
+    snowfall: snowfall === 'off' || snowfall === 'medium' || snowfall === 'heavy' ? snowfall : 'light',
+    theme: theme === 'github' || theme === 'christmas' ? theme : 'december',
+    themeMotion: GM_getValue(STORAGE_KEYS.themeMotion, true),
     interval: normalizeInterval(GM_getValue(STORAGE_KEYS.interval, INTERVAL_DEFAULT)),
     saveLog: GM_getValue(STORAGE_KEYS.saveLog, false),
     panelVisible: GM_getValue(STORAGE_KEYS.panelVisible, true),

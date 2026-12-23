@@ -59,7 +59,9 @@ Built with **Vite + TypeScript**, outputs `build/auto-approve-deploy.user.js` (d
 
 ### Settings
 
-A settings icon is added to GitHub's top header (next to the Issues / Pull requests / Inbox icons); the run panel header and the Tampermonkey menu (**⚙ Settings**) open the same dialog. Changes apply immediately. The dialog has a menu on the left and the selected section on the right: **Monitoring** (polling interval, log hint), **Dashboard** (work dashboard on/off, organizations) and **About** (version, links); it reopens on the section you used last, and on narrow screens the menu becomes a row of tabs (arrow keys / Home / End switch sections).
+A settings icon is added to GitHub's top header (next to the Issues / Pull requests / Inbox icons); the run panel header and the Tampermonkey menu (**⚙ Settings**) open the same dialog. Changes apply immediately. The dialog has a menu on the left and the selected section on the right: **Monitoring** (polling interval, log hint), **Dashboard** (work dashboard on/off, organizations), **Appearance** (theme and animation) and **About** (version, links); it reopens on the section you used last, and on narrow screens the menu becomes a row of tabs (arrow keys / Home / End switch sections).
+
+**Settings → Appearance** defaults to **December only**, which switches Christmas Eve on in December using local time. Choose **Christmas Eve** to keep it on all year or **GitHub default** to turn it off. The theme follows GitHub’s color scheme, with a pale green header and a sunlit valley in light mode or a moonlit forest in dark mode. **Snowfall** offers **Off**, **Light** (default), **Medium** and **Heavy**. Snow falls behind the dashboard cards and along the margins on repository, pull request, issue and Actions pages. The margin effect is hidden below 1012 px. Code, diffs and logs keep their original colors. **Holiday animations** switches snow, lights and the cat’s tail on or off together. The system's reduced motion preference takes priority. All artwork is bundled with the script.
 
 | Setting | Description |
 |---------|-------------|
@@ -233,6 +235,8 @@ src/
     styles.ts          ← Injects compiled Sass through GM_addStyle
     styles.scss        ← Sass entry; partials in styles/ (tokens, components, panel, settings, dashboard)
     settings.ts        ← Header settings entry + settings dialog
+    appearance.ts      ← Seasonal theme selection and dashboard scene
+    christmas/         ← Bundled SVG artwork
     confirm.ts         ← Confirmation dialog for destructive actions
     ui.ts              ← Panel build, render, event binding, report rendering
     dashboard/         ← Work dashboard: dashboard.ts (mount), pr-card, issue-panel, starred-panel, contributions-panel, panels, pin, favorites-card, search-box, chips, sso-notice
