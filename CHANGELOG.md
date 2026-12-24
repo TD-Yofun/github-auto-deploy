@@ -1,5 +1,13 @@
 
 
+## [1.0.26](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.25...v1.0.26) (2026-12-24)
+
+
+### Features
+
+* add theme cards, automatic holiday switching and snowflake sizing ([6b79af7](https://github.com/TD-Yofun/github-auto-deploy/commit/6b79af76aed22a542c3291f7e48cb1a06efe38d1))
+* customize the dashboard layout and filter work panels ([1e90530](https://github.com/TD-Yofun/github-auto-deploy/commit/1e90530f3981b139c6e4df3b18a1bbcacf5f3cee))
+
 ## [1.0.25](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.24...v1.0.25) (2026-12-23)
 
 
