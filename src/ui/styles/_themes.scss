@@ -225,6 +225,16 @@
   }
 }
 
+#aad-theme-scene, .aad-theme-preview {
+  :is(#aad-winter-sky, #aad-preview-winter-sky) {
+    stop:nth-child(1) { stop-color: var(--aad-theme-sky); }
+    stop:nth-child(2) { stop-color: var(--aad-theme-sky-mid); }
+    stop:nth-child(3) { stop-color: var(--aad-theme-horizon); }
+    stop:nth-child(4) { stop-color: var(--aad-theme-haze); }
+  }
+  .aad-sun { fill: var(--aad-theme-sun); }
+}
+
 #aad-theme-scene {
   position: absolute;
   inset: 0;
@@ -233,13 +243,6 @@
   z-index: -1;
   // Fixed particles must stay inside the landscape when the header is visible.
   clip-path: inset(0);
-  #aad-winter-sky {
-    stop:nth-child(1) { stop-color: var(--aad-theme-sky); }
-    stop:nth-child(2) { stop-color: var(--aad-theme-sky-mid); }
-    stop:nth-child(3) { stop-color: var(--aad-theme-horizon); }
-    stop:nth-child(4) { stop-color: var(--aad-theme-haze); }
-  }
-  .aad-sun { fill: var(--aad-theme-sun); }
   > svg {
     display: block;
     position: absolute;
@@ -319,9 +322,9 @@ body > #aad-particles { z-index: -1; opacity: .7; }
   html[data-aad-theme="spring-festival"] {
     &[data-aad-hidden-effects~="lanterns"] {
       --aad-theme-garland: none;
-      .aad-cny-lanterns { display: none; }
+      #aad-theme-scene .aad-cny-lanterns { display: none; }
     }
-    &[data-aad-hidden-effects~="fireworks"] .aad-cny-fireworks { display: none; }
+    &[data-aad-hidden-effects~="fireworks"] #aad-theme-scene .aad-cny-fireworks { display: none; }
     @media (min-width: 1024px) {
       #aad-dashboard { padding-inline: max(3.6%, (100% - 1392px) / 2); }
     }

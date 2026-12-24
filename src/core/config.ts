@@ -1,12 +1,13 @@
 /**
  * Persistent config via GM_getValue / GM_setValue
  */
-import { themeChoices, type Theme } from '../themes';
+import { themes, type Theme } from '../themes';
 
 type Particles = NonNullable<Theme['particles']>;
 export interface ThemeSettings {
   motion: boolean;
   density: 'off' | keyof Particles['count'];
+  size: 'small' | 'medium' | 'large';
   wind: keyof Particles['windPxPerSecond'];
   windDirection: 'left' | 'right';
   area: 'full' | 'edges';
@@ -15,7 +16,7 @@ export interface ThemeSettings {
 
 export interface Config {
   theme: string;
-  themeSettings: ThemeSettings;
+  themeSettings: Record<string, ThemeSettings>;
   /** Fallback poll interval (seconds) while monitoring a run. */
   interval: number;
   /** Show the log-file hint in the run panel (logs are always persisted). */
@@ -56,13 +57,10 @@ function normalizePanels(value: unknown): Record<string, boolean> {
   return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([id, on]) => [id, on !== false]));
 }
 
-// Scheduled choices and their year-round counterparts share one profile.
 // Only Christmas inherits the original global snow and animation preferences.
-export function loadThemeSettings(choice: string): ThemeSettings {
-  const entry = themeChoices.get(choice);
-  const id = entry?.id;
+function loadThemeSettings(id: string, theme: Theme): ThemeSettings {
   const legacy = id === 'christmas';
-  const saved = id ? GM_getValue<Partial<ThemeSettings>>(`appearance_settings_${id}`, {}) : {};
+  const saved = GM_getValue<Partial<ThemeSettings>>(`appearance_settings_${id}`, {});
   const old = (key: string) => legacy ? GM_getValue<unknown>(`appearance_${key}`) : undefined;
   const density = saved?.density ?? old('snowfall');
   const wind = saved?.wind ?? old('wind');
@@ -71,23 +69,24 @@ export function loadThemeSettings(choice: string): ThemeSettings {
     density: density === 'off' || density === 'medium' || density === 'heavy' ? density : 'light',
     wind: wind === 'off' || wind === 'gentle' || wind === 'strong' ? wind : 'gusty',
     windDirection: (saved?.windDirection ?? old('wind_direction')) === 'left' ? 'left' : 'right',
-    area: (saved?.area ?? old('snow_area')) === 'edges' ? 'edges' : 'full',
-    hiddenEffects: Object.keys(entry?.theme.effects ?? {}).filter(key =>
+    area: theme.particles?.coverage && saved?.area === 'edges' ? 'edges' : 'full',
+    size: theme.particles?.sizeControl && (saved?.size === 'small' || saved?.size === 'large') ? saved.size : 'medium',
+    hiddenEffects: Object.keys(theme.effects ?? {}).filter(key =>
       Array.isArray(saved?.hiddenEffects) && saved.hiddenEffects.includes(key)),
   };
 }
 
-export function saveThemeSettings(config: Config): void {
-  const id = themeChoices.get(config.theme)?.id;
-  if (id) GM_setValue(`appearance_settings_${id}`, config.themeSettings);
+export function saveThemeSettings(id: string, settings: ThemeSettings): void {
+  GM_setValue(`appearance_settings_${id}`, settings);
 }
 
 export function loadConfig(): Config {
-  const value = GM_getValue<unknown>(STORAGE_KEYS.theme, 'december');
-  const theme = typeof value === 'string' && (value === 'github' || themeChoices.has(value)) ? value : 'december';
+  // The old December-only default now follows all holiday schedules.
+  const value = GM_getValue<unknown>(STORAGE_KEYS.theme, 'auto');
+  const theme = typeof value === 'string' && (value === 'github' || themes.has(value)) ? value : 'auto';
   return {
     theme,
-    themeSettings: loadThemeSettings(theme),
+    themeSettings: Object.fromEntries(Array.from(themes, ([id, theme]) => [id, loadThemeSettings(id, theme)])),
     interval: normalizeInterval(GM_getValue(STORAGE_KEYS.interval, INTERVAL_DEFAULT)),
     saveLog: GM_getValue(STORAGE_KEYS.saveLog, false),
     panelVisible: GM_getValue(STORAGE_KEYS.panelVisible, true),

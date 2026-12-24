@@ -62,20 +62,23 @@
 
 GitHub 顶部 header 图标区（Issues / Pull requests / Inbox 旁）新增了设置入口；运行面板标题栏和 Tampermonkey 菜单（**⚙ Settings**）打开的是同一个对话框。修改即时生效。对话框左侧是菜单、右侧是所选内容：**Monitoring**（轮询间隔、日志提示）、**Dashboard**（工作面板开关、组织）、**Appearance**（主题与动画）和 **About**（版本、链接）；下次打开会停在上次使用的菜单，窄屏时菜单变成顶部标签行（方向键 / Home / End 切换）。
 
-在 **Settings → Appearance** 中选择主题。每个主题独立保存设置，明暗配色跟随 GitHub。
+**Settings → Appearance** 默认开启 **Automatic holiday themes**。按本地日期在节日当天及前后各 7 天启用对应主题，共 15 天。圣诞主题从 12 月 18 日持续到次年 1 月 1 日，春节主题以农历正月初一为中心。其余日期使用 GitHub 默认外观。关闭自动切换会立即恢复 GitHub 默认外观。
+
+点击预览卡片可固定主题，同时退出自动模式。点击卡片右下角的设置按钮可以单独调整动效，不改变当前主题或自动模式。各主题独立保存设置，明暗配色跟随 GitHub。旧版 **December only** 会转为自动模式，手动选择继续保留。
 
 - **春节 · Spring Festival** 展示临水灯市、楼阁拱桥、醒狮、福字和梅花。**Red lanterns** 和 **Fireworks** 可分别控制悬挂灯笼与首页烟花，**Plum blossoms** 和 **Petal coverage** 调节落梅数量与范围。
-- **Christmas Eve** 展示雪谷、灯串和猫尾动画。**December only**（默认）按本地时间在 12 月开启圣诞主题。两个选项共用圣诞设置，并沿用旧版的飘雪配置。
+- **Christmas Eve** 展示雪谷、灯串和猫尾动画，固定使用全屏背景飘雪，保留原有的雪量、风力和风向设置。
 - **GitHub default** 关闭主题，保留各主题的偏好。
 
-**Holiday animations** 控制当前主题的动画。系统开启「减少动态效果」时，动画自动停用。雪花和梅花瓣都在卡片、文件列表与代码背后飘落。所有素材均随脚本打包。
+**Animations** 控制所编辑主题的动画。系统开启「减少动态效果」时，动画自动停用。雪花和梅花瓣都在卡片、文件列表与代码背后飘落。所有素材均随脚本打包。
 
 | 设置 | 选项 |
 |---|---|
 | Snowfall / Plum blossoms（密度） | Off 关闭、Light 少量（默认）、Medium 适中、Heavy 密集 |
 | Wind（风力） | Off 垂直飘落、Gentle 微风、Gusty 阵风（默认）、Strong 强风 |
 | Wind direction（风向） | To the right 向右（默认）、To the left 向左。阵风只改变风力，风向保持不变。 |
-| Snow coverage / Petal coverage（范围） | Full screen 满屏背景（默认）、Edges only 仅两侧 |
+| Snowflake size（雪花大小） | Small 小（4–16 px）、Medium 中（默认，6–24 px）、Large 大（8–32 px） |
+| Petal coverage（花瓣范围） | Full screen 满屏背景（默认）、Edges only 仅两侧 |
 
 新增主题可参照[春节主题配置](src/themes/spring-festival/theme.json)和[主题开发说明](src/themes/README.md)。
 
@@ -246,12 +249,15 @@ src/
     skip-timers.ts     ← MutationObserver + 3 种 DOM 点击策略
   themes/
     index.ts           ← 自动发现主题并生成 CSS 变量
+    calendar.ts        ← 本地日期与节日匹配规则
     spring-festival/   ← 春节主题素材与配置
     christmas/         ← theme.json 和本地 SVG 插画
   ui/
     styles.ts          ← 通过 GM_addStyle 注入编译后的 Sass
     styles.scss        ← Sass 入口；分模块样式位于 styles/（tokens、components、panel、settings、dashboard）
     settings.ts        ← 顶部设置入口 + 设置对话框
+    settings-controls.ts ← 开关和自定义下拉菜单
+    theme-settings.ts  ← 主题卡片和独立配置
     appearance.ts      ← 节日主题切换与首页雪景
     particles.ts       ← 背景飘雪、落梅、远近层次和阵风
     confirm.ts         ← 危险操作的确认弹框

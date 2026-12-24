@@ -61,20 +61,23 @@ Built with **Vite + TypeScript**, outputs `build/auto-approve-deploy.user.js` (d
 
 A settings icon is added to GitHub's top header (next to the Issues / Pull requests / Inbox icons); the run panel header and the Tampermonkey menu (**⚙ Settings**) open the same dialog. Changes apply immediately. The dialog has a menu on the left and the selected section on the right: **Monitoring** (polling interval, log hint), **Dashboard** (work dashboard on/off, organizations), **Appearance** (theme and animation) and **About** (version, links); it reopens on the section you used last, and on narrow screens the menu becomes a row of tabs (arrow keys / Home / End switch sections).
 
-**Settings → Appearance** lets you choose a theme. Each theme remembers its own settings and follows GitHub’s light or dark mode.
+**Settings → Appearance** enables **Automatic holiday themes** by default. Each theme runs for 15 days by local date, including the holiday and seven days on either side. Christmas runs from December 18 through January 1. Spring Festival centers on the first day of the Chinese lunar year. GitHub’s default appearance returns between holidays or when you turn the switch off.
+
+Select a preview card to keep a theme year-round and leave automatic mode. The settings button on each holiday card edits that theme without changing the active theme or schedule. Each theme follows GitHub’s light or dark mode. The previous **December only** option becomes automatic, and manual choices are preserved.
 
 - **春节 · Spring Festival** adds a lantern fair, a riverside town, a lion dance headdress, plum blossoms and a 福 charm. Toggle **Red lanterns** and **Fireworks** separately. Use **Plum blossoms** and **Petal coverage** to adjust falling petals.
-- **Christmas Eve** adds a snowy valley, lights and an animated cat. **December only** (default) enables this theme in December using local time. Both choices share the same profile and retain existing snow settings.
+- **Christmas Eve** adds a snowy valley, lights and an animated cat. Snow always covers the full screen. Your density and wind settings carry over.
 - **GitHub default** turns off the theme without clearing your preferences.
 
-**Holiday animations** and the system’s reduced motion preference control animation. Snow and petals stay behind cards, files and code. All artwork is bundled locally.
+**Animations** and the system’s reduced motion preference control animation. Snow and petals stay behind cards, files and code. All artwork is bundled locally.
 
 | Setting | Options |
 |---|---|
 | Snowfall / Plum blossoms | Off, Light (default), Medium, Heavy |
 | Wind | Off for a vertical fall, Gentle, Gusty (default), Strong |
 | Wind direction | To the right (default) or to the left. Gusts vary speed while keeping this direction. |
-| Snow coverage / Petal coverage | Full screen (default) or Edges only |
+| Snowflake size | Small (4–16 px), Medium (default, 6–24 px), Large (8–32 px) |
+| Petal coverage | Full screen (default) or Edges only |
 
 See the [Spring Festival configuration](src/themes/spring-festival/theme.json) and [theme guide](src/themes/README.md) to add a theme.
 
@@ -248,12 +251,15 @@ src/
     skip-timers.ts     ← MutationObserver + 3-approach DOM-based clicker
   themes/
     index.ts           ← Discovers bundled themes and creates CSS variables
+    calendar.ts        ← Matches local dates to holiday schedules
     spring-festival/   ← Spring Festival artwork and settings
     christmas/         ← theme.json and local SVG artwork
   ui/
     styles.ts          ← Injects compiled Sass through GM_addStyle
     styles.scss        ← Sass entry; partials in styles/ (tokens, components, panel, settings, dashboard)
     settings.ts        ← Header settings entry + settings dialog
+    settings-controls.ts ← Switches and custom dropdowns
+    theme-settings.ts  ← Theme cards and per-theme controls
     appearance.ts      ← Seasonal theme selection and dashboard scene
     particles.ts       ← Background snow, petals, depth and wind
     confirm.ts         ← Confirmation dialog for destructive actions

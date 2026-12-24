@@ -2,8 +2,9 @@
  * Settings — a header entry on every GitHub page that opens a configuration dialog.
  * Changes are applied immediately (no Save button), matching GitHub's own toggles.
  */
-import { INTERVAL_MAX, INTERVAL_MIN, isPanelEnabled, loadThemeSettings, normalizeInterval, saveConfigField, saveThemeSettings, type Config } from '../core/config';
-import { themeChoices } from '../themes';
+import { INTERVAL_MAX, INTERVAL_MIN, isPanelEnabled, normalizeInterval, saveConfigField, type Config } from '../core/config';
+import { toggleRow } from './settings-controls';
+import { initThemeSettings } from './theme-settings';
 import { parseOrganizations } from '../core/organizations';
 import { checkLatestVersion, getCurrentVersion, type VersionCheckResult } from '../core/version-check';
 import { renderUpdateNotice } from './update-notice';
@@ -113,112 +114,6 @@ export function initSettings(initial: Config, handler: (key: keyof Config) => vo
 }
 
 // ── Dialog ─────────────────────────────────────────────────
-/** An on/off setting as a switch. A real checkbox stays underneath (role=switch) for keyboard and screen readers. */
-function toggleRow(id: string, label: string, description: string, checked: boolean): string {
-  return `<div class="aad-st-row">
-    <div class="aad-st-label"><label for="${id}">${label}</label><p>${description}</p></div>
-    <div class="aad-st-control"><span class="aad-switch"><input id="${id}" type="checkbox" role="switch" ${checked ? 'checked' : ''}><span class="aad-switch-track" aria-hidden="true"></span></span></div>
-  </div>`;
-}
-
-function renderThemeOptions(container: HTMLElement): void {
-  const theme = themeChoices.get(config.theme)?.theme;
-  container.replaceChildren();
-  if (!theme) return;
-  const settings = config.themeSettings;
-  const effects = Object.entries(theme.effects ?? {});
-  const particles = theme.particles;
-  container.innerHTML = [
-    toggleRow('aad-st-motion', 'Holiday animations', 'Respects reduced motion on your device.', settings.motion),
-    ...effects.map(([key, effect], i) => toggleRow(`aad-st-effect-${i}`, esc(effect.name), esc(effect.description), !settings.hiddenEffects.includes(key))),
-    particles ? `
-      <div class="aad-st-row">
-        <div class="aad-st-label">
-          <label for="aad-st-density">${esc(particles.name)}</label>
-          <p>Choose the density or turn this effect off.</p>
-        </div>
-        <div class="aad-st-control">
-          <select id="aad-st-density">
-            <option value="off">Off</option>
-            <option value="light">Light</option>
-            <option value="medium">Medium</option>
-            <option value="heavy">Heavy</option>
-          </select>
-        </div>
-      </div>
-      <div class="aad-st-row">
-        <div class="aad-st-label">
-          <label for="aad-st-wind">Wind</label>
-          <p>Choose Off for a vertical fall.</p>
-        </div>
-        <div class="aad-st-control">
-          <select id="aad-st-wind">
-            <option value="off">Off</option>
-            <option value="gentle">Gentle</option>
-            <option value="gusty">Gusty</option>
-            <option value="strong">Strong</option>
-          </select>
-          <select id="aad-st-windDirection" aria-label="Wind direction">
-            <option value="right">To the right</option>
-            <option value="left">To the left</option>
-          </select>
-        </div>
-      </div>
-      <div class="aad-st-row">
-        <div class="aad-st-label">
-          <label for="aad-st-area">${esc(particles.coverage)}</label>
-          <p>Always behind the page content.</p>
-        </div>
-        <div class="aad-st-control">
-          <select id="aad-st-area">
-            <option value="full">Full screen</option>
-            <option value="edges">Edges only</option>
-          </select>
-        </div>
-      </div>` : '',
-  ].join('');
-
-  const sync = () => {
-    for (const select of container.querySelectorAll('select')) {
-      select.disabled = !settings.motion ||
-        (select.id !== 'aad-st-density' && settings.density === 'off') ||
-        (select.id === 'aad-st-windDirection' && settings.wind === 'off');
-    }
-  };
-  const save = () => {
-    sync();
-    saveThemeSettings(config);
-    onChange('themeSettings');
-  };
-  const motion = container.querySelector<HTMLInputElement>('#aad-st-motion')!;
-  motion.onchange = () => {
-    settings.motion = motion.checked;
-    save();
-  };
-  effects.forEach(([key], i) => {
-    const input = container.querySelector<HTMLInputElement>(`#aad-st-effect-${i}`)!;
-    input.onchange = () => {
-      if (input.checked) settings.hiddenEffects = settings.hiddenEffects.filter(id => id !== key);
-      else settings.hiddenEffects.push(key);
-      save();
-    };
-  });
-  if (!particles) return;
-  const bind = <K extends 'density' | 'wind' | 'windDirection' | 'area'>(key: K) => {
-    const select = container.querySelector<HTMLSelectElement>(`#aad-st-${key}`)!;
-    select.value = settings[key];
-    select.onchange = () => {
-      settings[key] = select.value as typeof settings[K];
-      save();
-    };
-  };
-  bind('density');
-  bind('wind');
-  bind('windDirection');
-  bind('area');
-  sync();
-}
-
 function buildUpdateDialog(v: VersionCheckResult): HTMLDivElement {
   const overlay = document.createElement('div');
   overlay.id = OVERLAY_ID;
@@ -290,21 +185,8 @@ const TABS: Tab[] = [
     id: 'appearance',
     label: 'Appearance',
     icon: ICON_STAR,
-    description: 'Each theme remembers its own settings.',
-    body: () => `
-      <div class="aad-st-row">
-        <div class="aad-st-label">
-          <label for="aad-st-theme">Theme</label>
-          <p>Follows GitHub’s light or dark mode.</p>
-        </div>
-        <div class="aad-st-control">
-          <select id="aad-st-theme">
-            <option value="github">GitHub default</option>
-            ${Array.from(themeChoices, ([id, choice]) => `<option value="${id}">${esc(choice.name)}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-      <div id="aad-st-theme-options"></div>`,
+    description: 'Choose a card to keep that theme, or use its settings button to edit effects.',
+    body: () => '<div id="aad-st-themes"></div>',
   },
   {
     id: 'about',
@@ -361,6 +243,7 @@ function buildDialog(): HTMLDivElement {
   // ── tabs: click or arrow keys, roving tabindex ──
   const tabs = [...overlay.querySelectorAll<HTMLButtonElement>('.aad-st-tab')];
   const select = (id: TabId, focus = false): void => {
+    if (id !== activeTab) overlay.querySelector('.aad-st-content')!.scrollTop = 0;
     activeTab = id;
     for (const tab of tabs) {
       const on = tab.dataset.tab === id;
@@ -400,17 +283,7 @@ function buildDialog(): HTMLDivElement {
     onChange('organizations');
   });
 
-  const theme = $<HTMLSelectElement>('aad-st-theme');
-  const options = $<HTMLDivElement>('aad-st-theme-options');
-  theme.value = config.theme;
-  theme.addEventListener('change', () => {
-    config.theme = theme.value;
-    config.themeSettings = loadThemeSettings(theme.value);
-    saveConfigField('theme', theme.value);
-    renderThemeOptions(options);
-    onChange('theme');
-  });
-  renderThemeOptions(options);
+  initThemeSettings($('aad-st-themes'), config, onChange);
 
   const bind = (id: string, key: 'saveLog' | 'homeDashboard') => {
     const input = $<HTMLInputElement>(id);
@@ -465,6 +338,7 @@ function buildDialog(): HTMLDivElement {
 
 function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
+    if (e.target instanceof Element && e.target.matches('#aad-settings [role=combobox][aria-expanded=true]')) return;
     e.stopPropagation();
     closeSettings();
   }

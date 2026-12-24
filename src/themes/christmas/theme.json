@@ -1,6 +1,6 @@
 {
   "name": "Christmas Eve",
-  "schedule": { "id": "december", "name": "December only", "month": 12 },
+  "schedule": { "name": "Dec 18 – Jan 1", "date": [12, 25] },
   "colors": {
     "header": ["#eff6f2", "#092628"],
     "header-text": ["#193c34", "#eff7ef"],
@@ -43,7 +43,7 @@
   },
   "particles": {
     "name": "Snowfall",
-    "coverage": "Snow coverage",
+    "sizeControl": "Snowflake size",
     "shapes": ["crystal.svg", "star.svg", "fern.svg"],
     "count": { "light": 76, "medium": 148, "heavy": 232 },
     "sizePx": [6, 24],

@@ -2,6 +2,7 @@ import type { ThemeSettings } from '../core/config';
 import type { Theme } from '../themes';
 
 type Particles = NonNullable<Theme['particles']>;
+const sizeScale = { small: 2 / 3, medium: 1, large: 4 / 3 };
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let active: ReturnType<typeof createParticles> | undefined;
@@ -9,16 +10,13 @@ let active: ReturnType<typeof createParticles> | undefined;
 function shape(particles: Particles, index: number) {
   // Most items are distant. Larger, closer shapes move faster and pass out of focus.
   const depth = Math.random() ** 2;
-  const [small, large] = particles.sizePx;
   const [slow, fast] = particles.fallPxPerSecond;
-  const size = small + (large - small) * depth;
   const el = document.createElement('i');
-  el.style.width = `${size}px`;
   el.style.setProperty('--shape', `var(--aad-theme-shape-${index % particles.shapes.length})`);
   el.style.opacity = String(depth > 0.8 ? 0.38 : 0.32 + depth * 0.27);
   if (depth > 0.72) el.style.filter = `blur(${(depth - 0.72) * 5}px)`;
   return {
-    el, size, depth, x: random(0, innerWidth), y: random(0, innerHeight),
+    el, size: 0, depth, x: random(0, innerWidth), y: random(0, innerHeight),
     speed: (slow + depth * (fast - slow)) * random(0.8, 1.2),
     angle: random(0, 360), spin: random(-14, 14), vx: 0,
   };
@@ -43,6 +41,7 @@ function createParticles(particles: Particles, count: number, host: HTMLElement)
   let last = performance.now();
   let time = 0;
   let wind = 0;
+  let scale = 0;
   let wave = gust(-2);
   function tick(now: number) {
     if (!layer.isConnected) return;
@@ -89,6 +88,15 @@ function createParticles(particles: Particles, count: number, host: HTMLElement)
   return {
     layer, particles, count,
     update(config: ThemeSettings) {
+      // Resize in place to keep the same depth, position and trajectory.
+      if (scale !== sizeScale[config.size]) {
+        scale = sizeScale[config.size];
+        const [small, large] = particles.sizePx;
+        for (const f of items) {
+          f.size = (small + (large - small) * f.depth) * scale;
+          f.el.style.width = `${f.size}px`;
+        }
+      }
       const next = particles.windPxPerSecond[config.wind] * (config.windDirection === 'left' ? -1 : 1);
       if (wind * next <= 0 && next !== wind) items.forEach(f => { f.vx = 0; });
       wind = next;

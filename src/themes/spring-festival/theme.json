@@ -1,5 +1,6 @@
 {
   "name": "春节 · Spring Festival",
+  "schedule": { "name": "正月初一前后各 7 天", "date": "lunarNewYear" },
   "colors": {
     "header": ["#fff5e6", "#38141c"],
     "header-text": ["#642421", "#ffebce"],
