@@ -13,7 +13,10 @@ const listeners = new Set<Listener>();
 
 /** Accepts `owner/repo` or a github.com repository URL; returns the normalized name or null. */
 export function parseRepository(input: string): string | null {
-  const value = input.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+  const raw = input.trim();
+  const path = /^https?:\/\/github\.com\//i.test(raw)
+    ? raw.replace(/^https?:\/\/github\.com\//i, '').split(/[?#]/)[0] : raw;
+  const value = path.replace(/\/+$/, '').replace(/\.git$/i, '');
   const [owner, repo] = value.split('/');
   const name = owner && repo ? `${owner}/${repo}` : value;
   return REPO_RE.test(name) ? name : null;

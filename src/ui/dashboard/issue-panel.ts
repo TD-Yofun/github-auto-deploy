@@ -3,10 +3,11 @@
  * opened. Like the pull request panels it has no title of its own (the dashboard tab carries it).
  */
 import { LoginRequiredError } from '../../core/github';
-import { fetchIssues, issuesViewAllUrl, type Issue } from '../../core/issues';
+import { ISSUE_LIMIT, fetchIssues, issuesViewAllUrl, type Issue } from '../../core/issues';
 import { getSsoOrganizations } from '../../core/sso';
 import { esc, timeAgo } from '../../utils/helpers';
 import { ICON_ISSUE } from '../icons';
+import { createFilters } from './filters';
 import { renderEmptyState } from './empty-state';
 import type { CardController } from './pr-card';
 
@@ -28,12 +29,13 @@ export function createIssuePanel(options: Options = {}): CardController {
   let state: State = { kind: 'loading' };
   let generation = 0;
 
+  const filters = createFilters(el, [['assigned', 'Assigned'], ['created', 'Created']], ISSUE_LIMIT);
   const rowHtml = (issue: Issue): string => {
     const age = timeAgo(issue.updatedAt || issue.createdAt || '');
     const timestamp = age ? ` · ${issue.updatedAt ? 'updated' : 'opened'} ${age}` : '';
     const labels = issue.labels.slice(0, MAX_LABELS).map((l) => `<span class="aad-chip aad-chip--muted">${esc(l)}</span>`).join('');
     const more = issue.labels.length > MAX_LABELS ? `<span class="aad-chip aad-chip--muted" title="${attr(issue.labels.slice(MAX_LABELS).join(', '))}">+${issue.labels.length - MAX_LABELS}</span>` : '';
-    return `<li class="aad-pr-row">
+    return `<li class="aad-pr-row" data-groups="${issue.relation}">
       <span class="aad-row-icon aad-row-icon--open" title="Open issue">${ICON_ISSUE}</span>
       <a class="aad-pr-title" href="${attr(issue.url)}" title="${attr(issue.title)}" target="_blank" rel="noopener">${esc(issue.title)}</a>
       <div class="aad-pr-meta">${esc(issue.owner)}/${esc(issue.repo)} #${esc(issue.number)}${timestamp}${issue.comments ? ` · ${issue.comments} ${issue.comments === 1 ? 'comment' : 'comments'}` : ''}</div>
@@ -55,21 +57,22 @@ export function createIssuePanel(options: Options = {}): CardController {
       }
       return renderEmptyState({ icon: 'check', title: 'No open issues', message: 'Nothing is assigned to you, and you have no open issues you created.' });
     }
-    const more = state.total > state.items.length
-      ? `<div class="aad-hint aad-hint--center">Showing ${state.items.length} of ${state.total} · <a class="aad-link" href="${esc(issuesViewAllUrl())}" target="_blank" rel="noopener">View all</a></div>` : '';
+    const shown = Math.min(state.items.length, ISSUE_LIMIT);
+    const more = state.total > shown
+      ? `<div class="aad-hint aad-hint--center">Showing ${shown} of ${state.total} · <a class="aad-link" href="${esc(issuesViewAllUrl())}" target="_blank" rel="noopener">View all</a></div>` : '';
     return `<ul class="aad-list">${state.items.map(rowHtml).join('')}</ul>${more}`;
   }
 
   function render(): void {
     options.onCount?.(state.kind === 'ready' ? state.total : null);
-    const summary = state.kind === 'ready' && state.total > 0 ? `${state.total} ${state.total === 1 ? 'issue' : 'issues'}` : '';
     el.innerHTML = `<div class="aad-panel-bar">
-      <span class="aad-hint">${summary}</span>
+      ${state.kind === 'ready' && state.items.length ? filters.buttons(state.total) : ''}
       <span class="aad-card-actions">
         <a class="aad-link" href="${esc(issuesViewAllUrl())}" target="_blank" rel="noopener">View all</a>
         <button type="button" class="aad-icon-btn" data-refresh title="Refresh" aria-label="Refresh issues" ${state.kind === 'loading' ? 'disabled' : ''}>↻</button>
       </span>
     </div><div class="aad-panel-body">${body()}</div>`;
+    filters.apply();
   }
 
   async function refresh(): Promise<void> {
@@ -91,5 +94,5 @@ export function createIssuePanel(options: Options = {}): CardController {
     if ((event.target as HTMLElement).closest('[data-refresh]')) void refresh();
   });
   render();
-  return { el, refresh };
+  return { el, refresh, resetFilters: filters.reset };
 }

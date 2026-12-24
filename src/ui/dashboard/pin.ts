@@ -1,10 +1,13 @@
 /** Pinning a repository to the dashboard's own "Pinned" list (not a GitHub star). */
-import { addFavorite, getTags, isFavorite, removeFavorite } from '../../core/favorites';
+import { addFavorite, addTag, getTags, isFavorite, removeFavorite } from '../../core/favorites';
 import { confirmDialog } from '../confirm';
 
 /** Pin it, or unpin it; unpinning also drops its tags, so that is confirmed when it has any. */
-export async function togglePin(name: string): Promise<void> {
-  if (!isFavorite(name)) { addFavorite(name); return; }
+export async function togglePin(name: string, tag: string | null = null): Promise<void> {
+  if (!isFavorite(name)) {
+    if (addFavorite(name) && tag) addTag(name, tag);
+    return;
+  }
   const tags = getTags(name);
   if (tags.length) {
     const ok = await confirmDialog({

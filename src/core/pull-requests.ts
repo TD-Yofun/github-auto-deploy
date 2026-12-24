@@ -34,6 +34,7 @@ export interface PullRequest {
   headSha: string;
   updatedAt: string;
   author: string;
+  reviewQueue?: 'requested' | 'reviewing';
 }
 
 export interface PullRequestList {
@@ -98,7 +99,7 @@ async function searchPages(query: string, maxPages: number): Promise<{ items: Pu
 }
 
 const LIST_LIMIT = 10;
-const REVIEW_LIMIT = 20;
+export const REVIEW_LIMIT = 20;
 
 export async function fetchPullRequests(kind: PullRequestKind): Promise<PullRequestList> {
   if (kind === 'authored') {
@@ -108,9 +109,12 @@ export async function fetchPullRequests(kind: PullRequestKind): Promise<PullRequ
   const [requested, reviewing] = await Promise.all([searchPages(queries.requested, 2), searchPages(queries.reviewing, 2)]);
   // Requests first. A PR can match both (re-requested after I reviewed): list it once.
   const seen = new Set(requested.items.map((pr) => pr.url));
-  const items = [...requested.items, ...reviewing.items.filter((pr) => !seen.has(pr.url))];
+  const items: PullRequest[] = [
+    ...requested.items.map(pr => ({ ...pr, reviewQueue: 'requested' as const })),
+    ...reviewing.items.filter(pr => !seen.has(pr.url)).map(pr => ({ ...pr, reviewQueue: 'reviewing' as const })),
+  ];
   const unfetched = Math.max(0, requested.total - requested.items.length) + Math.max(0, reviewing.total - reviewing.items.length);
-  return { items: items.slice(0, REVIEW_LIMIT), total: items.length + unfetched };
+  return { items, total: items.length + unfetched };
 }
 
 // ── Status ─────────────────────────────────────────────────

@@ -1,22 +1,22 @@
 /**
- * Work dashboard that replaces GitHub's home page: repository search on top, then a sidebar with
- * the pinned repositories (navigation, always visible) next to a workspace whose tabs hold the
+ * Work dashboard that replaces GitHub's home page: a sidebar with search and
+ * the pinned repositories (navigation) next to a workspace whose tabs hold the
  * work queues (my open pull requests, review requests, issues, contributions). A new queue is one
  * entry in `PANEL_DEFINITIONS` plus one in `makers` below. Panels can be switched off in the settings,
  * and a panel requests its data only when it is first shown. GitHub's own home content is only
  * hidden (a class on <html>), so turning the dashboard off restores the original page.
  */
-import { isPanelEnabled } from '../../core/config';
+import { isPanelEnabled, type Config } from '../../core/config';
+import { PANEL_DEFINITIONS } from '../../core/dashboard-layout';
 import { getSsoOrganizations, subscribeSso } from '../../core/sso';
 import { esc } from '../../utils/helpers';
 import { ICON_CALENDAR, ICON_EYE, ICON_ISSUE, ICON_PULL, ICON_STAR } from '../icons';
 import { createContributionsPanel } from './contributions-panel';
 import { createFavoritesCard } from './favorites-card';
 import { createIssuePanel } from './issue-panel';
-import { PANEL_DEFINITIONS } from './panels';
 import { createPullRequestCard, type CardController } from './pr-card';
 import { createStarredPanel } from './starred-panel';
-import { createSearchBox, type SearchBox } from './search-box';
+import { installSidebar } from './sidebar';
 import { renderSsoNotice } from './sso-notice';
 
 const ROOT_ID = 'aad-dashboard';
@@ -39,32 +39,28 @@ interface Panel {
 
 interface Dashboard {
   root: HTMLElement;
-  favorites: CardController;
-  search: SearchBox;
+  favorites: ReturnType<typeof createFavoritesCard>;
+  destroy(): void;
+  setLayout(): void;
   loadedAt: number;
   /** Refresh the favorites and every panel that has been opened (closed ones stay untouched). */
-  refresh(force?: boolean): void;
+  refresh(): void;
   setPanels(settings: Record<string, boolean>): void;
 }
 
 let dashboard: Dashboard | null = null;
 let observer: MutationObserver | null = null;
-let organizationSetting = '';
-let panelSettings: Record<string, boolean> = {};
 
-function build(): Dashboard {
+function build(config: Config): Dashboard {
+  const lifecycle = new AbortController();
+  const { signal } = lifecycle;
   const root = document.createElement('div');
   root.id = ROOT_ID;
   root.innerHTML = `<h1 class="aad-sr-only">Work dashboard</h1>
-    <div class="aad-dash-top" data-search></div>
     <div data-sso></div>
     <div class="aad-workspace" data-workspace></div>`;
 
-  const search = createSearchBox(() => organizationSetting);
-  root.querySelector('[data-search]')!.append(search.el);
-
-  const favorites = createFavoritesCard();
-
+  const favorites = createFavoritesCard(() => config.organizations, signal);
   const work = document.createElement('section'); // declared first: panels report their counts while being created
   work.className = 'aad-card aad-work';
 
@@ -87,7 +83,7 @@ function build(): Dashboard {
       }),
     },
     issues: { icon: ICON_ISSUE, make: (onCount) => createIssuePanel({ onCount }) },
-    starred: { icon: ICON_STAR, make: (onCount) => createStarredPanel({ onCount }) },
+    starred: { icon: ICON_STAR, make: () => createStarredPanel({ signal }) },
     contributions: { icon: ICON_CALENDAR, make: () => createContributionsPanel() },
   };
   const panels: Panel[] = PANEL_DEFINITIONS.map((def) => {
@@ -168,27 +164,44 @@ function build(): Dashboard {
     work.hidden = !any;
     workspace.classList.toggle('is-solo', !any);
     const current = panels.find((p) => !p.controller.el.hidden && p.enabled);
-    select(current?.id ?? GM_getValue<string>(TAB_KEY, ''));
+    const preferred = config.layout.defaultPanel;
+    select(current?.id ?? (preferred === 'last' ? GM_getValue<string>(TAB_KEY, '') : preferred));
   }
+  const applySidebar = installSidebar(workspace, config, favorites.search.input, signal);
+  function setLayout(): void {
+    const { order, density, recent, filters } = config.layout;
+    applySidebar();
+    root.dataset.density = density;
+    favorites.setRecent(recent);
+    if (!filters && !root.classList.contains('hide-filters')) panels.forEach(p => p.controller.resetFilters?.());
+    root.classList.toggle('hide-filters', !filters);
+    panels.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    const tabs = work.querySelector('.aad-work-tabs')!;
+    panels.forEach((p, index) => {
+      const tab = tabOf(p);
+      if (tab !== tabs.children[index]) tabs.insertBefore(tab, tabs.children[index]);
+    });
+  }
+  setLayout();
   panels.forEach(paintBadge);
-  setPanels(panelSettings);
+  setPanels(config.panels);
 
   const sso = root.querySelector<HTMLElement>('[data-sso]')!;
   const paintSso = () => { sso.innerHTML = renderSsoNotice(getSsoOrganizations()); };
-  subscribeSso(paintSso);
+  signal.addEventListener('abort', subscribeSso(paintSso));
   paintSso();
 
-  const refresh = (force = false): void => {
-    void favorites.refresh(force);
+  const refresh = (): void => {
+    favorites.refresh();
     panels.filter((p) => p.enabled && p.loaded).forEach((p) => load(p, true));
   };
-  return { root, favorites, search, loadedAt: Date.now(), refresh, setPanels };
+  return { root, favorites, loadedAt: Date.now(), refresh, setPanels, setLayout, destroy: () => lifecycle.abort() };
 }
 
-function refreshAll(force = false): void {
+function refreshAll(): void {
   if (!dashboard) return;
   dashboard.loadedAt = Date.now();
-  dashboard.refresh(force);
+  dashboard.refresh();
 }
 
 /** (Re)attach the dashboard to GitHub's main container if a navigation removed it. */
@@ -199,7 +212,9 @@ function ensureMounted(): void {
 }
 
 function onVisibility(): void {
-  if (document.visibilityState === 'visible' && dashboard && Date.now() - dashboard.loadedAt > STALE_AFTER_MS) refreshAll();
+  if (document.visibilityState !== 'visible' || !dashboard) return;
+  if (Date.now() - dashboard.loadedAt > STALE_AFTER_MS) refreshAll();
+  else dashboard.favorites.refresh();
 }
 
 function unmount(): void {
@@ -207,21 +222,20 @@ function unmount(): void {
   observer?.disconnect();
   observer = null;
   document.removeEventListener('visibilitychange', onVisibility);
+  dashboard?.destroy();
   dashboard?.root.remove();
   dashboard = null;
 }
 
 /** Show the dashboard on the GitHub home page; remove it (and restore GitHub's page) elsewhere. */
-export function mountDashboard(enabled: boolean, organizations: string, panels: Record<string, boolean> = {}): void {
+export function mountDashboard(enabled: boolean, config: Config): void {
   if (!enabled) {
     if (dashboard) unmount();
     return;
   }
-  organizationSetting = organizations;
-  panelSettings = panels;
   document.documentElement.classList.add(HOME_CLASS);
   if (!dashboard) {
-    dashboard = build();
+    dashboard = build(config);
     observer = new MutationObserver(() => { if (!dashboard?.root.isConnected) ensureMounted(); });
     observer.observe(document.body, { childList: true, subtree: true });
     document.addEventListener('visibilitychange', onVisibility);
@@ -232,13 +246,15 @@ export function mountDashboard(enabled: boolean, organizations: string, panels: 
 }
 
 /** The organization setting changed: re-detect organizations for the next search. */
-export function updateDashboardOrganizations(organizations: string): void {
-  organizationSetting = organizations;
-  dashboard?.search.reset();
+export function updateDashboardOrganizations(): void {
+  dashboard?.favorites.search.reset();
 }
 
 /** The panel switches in the settings changed: show or hide tabs without rebuilding anything. */
 export function updateDashboardPanels(panels: Record<string, boolean>): void {
-  panelSettings = panels;
   dashboard?.setPanels(panels);
+}
+
+export function updateDashboardLayout(): void {
+  dashboard?.setLayout();
 }

@@ -34,8 +34,9 @@ const countOf = (tip: string): number => {
   return match ? Number(match[1].replace(/,/g, '')) : 0; // "No contributions on …"
 };
 
-export async function fetchContributions(login: string): Promise<Contributions> {
-  const doc = await fetchHtml(`/users/${encodeURIComponent(login)}/contributions`);
+export async function fetchContributions(login: string, year = ''): Promise<Contributions> {
+  const range = year ? `?from=${year}-01-01&to=${year}-12-31` : '';
+  const doc = await fetchHtml(`/users/${encodeURIComponent(login)}/contributions${range}`);
   const tips = new Map<string, string>();
   doc.querySelectorAll('tool-tip[for]').forEach((tip) => tips.set(tip.getAttribute('for')!, (tip.textContent ?? '').trim()));
 
@@ -45,6 +46,7 @@ export async function fetchContributions(login: string): Promise<Contributions> 
       count: countOf(tips.get(cell.id) ?? ''),
       level: Math.min(4, Math.max(0, Number(cell.dataset.level) || 0)),
     }))
+    .filter(day => !year || day.date.startsWith(year + '-'))
     .sort((a, b) => a.date.localeCompare(b.date));
   if (days.length === 0) throw new Error('Unexpected GitHub page format');
 

@@ -8,6 +8,8 @@ import { getCurrentLogin } from '../../core/organizations';
 import { fetchStarred, starredViewAllUrl, type StarredRepository } from '../../core/starred';
 import { esc, timeAgo } from '../../utils/helpers';
 import { ICON_PIN, ICON_STAR } from '../icons';
+import { createFilters } from './filters';
+import { choiceMenu } from '../settings-controls';
 import { renderEmptyState } from './empty-state';
 import { togglePin } from './pin';
 import type { CardController } from './pr-card';
@@ -17,22 +19,23 @@ type State =
   | { kind: 'error'; message: string; signIn: boolean }
   | { kind: 'ready'; items: StarredRepository[] };
 
-export function createStarredPanel(options: { onCount?: (count: number | null) => void } = {}): CardController {
+export function createStarredPanel(options: { signal: AbortSignal }): CardController {
   const el = document.createElement('div');
   el.className = 'aad-panel';
   let state: State = { kind: 'loading' };
   let generation = 0;
-  let loaded = false;
+  let language = '';
+  const filters = createFilters(el, [['recent', 'Recently updated']]);
 
   const viewAll = (): string => { const login = getCurrentLogin(); return login ? starredViewAllUrl(login) : 'https://github.com/stars'; };
 
   const rowHtml = (repo: StarredRepository): string => {
     const pinned = isFavorite(repo.fullName);
     const meta = [repo.language, repo.stars ? `★ ${repo.stars}` : '', repo.updatedAt ? `updated ${timeAgo(repo.updatedAt)}` : ''].filter(Boolean).map(esc).join(' · ');
-    return `<li class="aad-pr-row aad-starred-row">
+    return `<li class="aad-pr-row aad-starred-row" data-groups="${Date.parse(repo.updatedAt) >= Date.now() - 7 * 864e5 ? 'recent' : ''}">
       <span class="aad-row-icon" aria-hidden="true">${ICON_STAR}</span>
       <a class="aad-pr-title" href="${esc(repo.url)}" title="${esc(repo.fullName)}" target="_blank" rel="noopener"><span class="aad-fav-owner">${esc(repo.owner)}/</span>${esc(repo.name)}</a>
-      ${repo.description ? `<div class="aad-pr-meta" title="${esc(repo.description)}">${esc(repo.description)}</div>` : ''}
+      ${repo.description ? `<div class="aad-pr-meta" title="${esc(repo.description).replace(/"/g, '&quot;')}">${esc(repo.description)}</div>` : ''}
       ${meta ? `<div class="aad-pr-meta">${meta}</div>` : ''}
       <button type="button" class="aad-icon-btn aad-pin${pinned ? ' is-on' : ''}" data-pin="${esc(repo.fullName)}" aria-pressed="${pinned}" title="${pinned ? 'Unpin from the dashboard' : 'Pin to the dashboard'}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${esc(repo.fullName)}">${ICON_PIN}</button>
     </li>`;
@@ -51,19 +54,40 @@ export function createStarredPanel(options: { onCount?: (count: number | null) =
   }
 
   function render(): void {
-    options.onCount?.(null); // a count would only be the size of this page
+    const items = state.kind === 'ready' ? state.items : [];
     el.innerHTML = `<div class="aad-panel-bar">
-      <span class="aad-hint">${state.kind === 'ready' && state.items.length ? 'Your GitHub stars' : ''}</span>
+      ${items.length ? filters.buttons(items.length) : ''}
       <span class="aad-card-actions">
         <a class="aad-link" href="${esc(viewAll())}" target="_blank" rel="noopener">View all</a>
         <button type="button" class="aad-icon-btn" data-refresh title="Refresh" aria-label="Refresh starred repositories" ${state.kind === 'loading' ? 'disabled' : ''}>↻</button>
       </span>
     </div><div class="aad-panel-body">${body()}</div>`;
+    if (!items.length) return;
+    const languages = [...new Set(items.map(item => item.language).filter(Boolean))].sort();
+    if (!languages.includes(language)) language = '';
+    const group = el.querySelector<HTMLElement>('.aad-filters')!;
+    const recent = group.querySelector<HTMLElement>('[data-filter="recent"]')!;
+    recent.title = 'Updated in the last 7 days';
+    const host = document.createElement('div');
+    host.className = 'aad-choice';
+    recent.before(host);
+    function menu(): void {
+      const choices = Object.fromEntries([['', 'Language'], ...languages.map(l => [l, l])]);
+      choiceMenu(host, 'aad-language', 'Filter by language', choices, language, value => {
+        language = value;
+        filters.apply();
+      });
+    }
+    if (languages.length) menu();
+    filters.setExtra(index => !language || items[index].language === language, () => !!language, () => {
+      if (language) { language = ''; menu(); }
+    });
+    filters.apply();
   }
 
   async function refresh(): Promise<void> {
     const run = ++generation;
-    loaded = true;
+
     state = { kind: 'loading' };
     render();
     try {
@@ -86,7 +110,16 @@ export function createStarredPanel(options: { onCount?: (count: number | null) =
     if (pin) void togglePin(pin);
   });
   // Pinning elsewhere (search, the Pinned list) must show here too, without another request.
-  subscribeFavorites(() => { if (loaded && state.kind === 'ready') render(); });
+  options.signal.addEventListener('abort', subscribeFavorites(() => {
+    el.querySelectorAll<HTMLButtonElement>('[data-pin]').forEach(button => {
+      const name = button.dataset.pin!;
+      const pinned = isFavorite(name);
+      button.classList.toggle('is-on', pinned);
+      button.setAttribute('aria-pressed', String(pinned));
+      button.title = pinned ? 'Unpin from the dashboard' : 'Pin to the dashboard';
+      button.setAttribute('aria-label', (pinned ? 'Unpin ' : 'Pin ') + name);
+    });
+  }));
   render();
-  return { el, refresh };
+  return { el, refresh, resetFilters: filters.reset };
 }

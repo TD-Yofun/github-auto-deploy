@@ -3,7 +3,7 @@ import { injectStyles } from './ui/styles';
 import { applyAppearance } from './ui/appearance';
 import { initSettings, setUpdateRequired } from './ui/settings';
 import { buildUI } from './ui/ui';
-import { mountDashboard, updateDashboardPanels } from './ui/dashboard/dashboard';
+import { mountDashboard, updateDashboardLayout, updateDashboardOrganizations, updateDashboardPanels } from './ui/dashboard/dashboard';
 import { loadConfig } from './core/config';
 
 // Minimal Tampermonkey stand-ins so the real UI modules run in a plain browser.
@@ -20,6 +20,8 @@ Object.assign(globalThis, {
 // ── Fixtures served by a fake fetch (same shapes as GitHub's embedded JSON / page_data) ──
 const params = new URLSearchParams(location.search);
 if (params.has('spring-festival')) store.set('appearance_theme', 'spring-festival');
+if (params.has('github')) store.set('appearance_theme', 'github');
+if (!params.has('empty')) store.set('dashboard_recent_td-yofun', ['Talkdesk/payments-app', 'Talkdesk/deployments']);
 if (params.has('christmas')) store.set('appearance_theme', 'christmas');
 if (!params.has('empty')) store.set('favorite_repos', ['Talkdesk/atlas-apps-configuration', 'Talkdesk/api-gw-configuration', 'Talkdesk/insurer-360-app', 'Talkdesk/client-profile']);
 if (!params.has('empty')) store.set('favorite_tags', { 'talkdesk/atlas-apps-configuration': ['config', 'prod'], 'talkdesk/api-gw-configuration': ['config'], 'talkdesk/insurer-360-app': ['frontend'] });
@@ -113,6 +115,10 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
     // ~53 weeks ending today, a deterministic pseudo-random pattern (weekdays busier than weekends).
     const end = new Date(); end.setUTCHours(0, 0, 0, 0);
     const start = new Date(end); start.setUTCDate(start.getUTCDate() - 52 * 7 - end.getUTCDay());
+    if (url.searchParams.has('from')) {
+      start.setTime(Date.parse(url.searchParams.get('from')!));
+      end.setTime(Math.min(end.getTime(), Date.parse(url.searchParams.get('to')!)));
+    }
     let total = 0; let html = '<div class="js-yearly-contributions"><table><tbody>'; let tips = ''; let ix = 0;
     for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1), ix++) {
       const day = d.getUTCDay(); const seed = (d.getUTCDate() * 7 + d.getUTCMonth() * 13 + ix * 31) % 11;
@@ -172,10 +178,13 @@ document.querySelector('.preview-header')!.setAttribute('data-preview', 'header'
 injectStyles();
 const config = loadConfig();
 initSettings(config, (key) => {
-  if (key === 'homeDashboard') mountDashboard(config.homeDashboard, config.organizations, config.panels);
+  if (key === 'homeDashboard') mountDashboard(config.homeDashboard, config);
+  if (key === 'layout') updateDashboardLayout();
+  if (key === 'organizations') updateDashboardOrganizations();
   if (key === 'panels') updateDashboardPanels(config.panels);
   applyAppearance(config);
 }, setUpdateRequired);
-mountDashboard(true, 'Talkdesk', config.panels);
+config.organizations = 'Talkdesk';
+mountDashboard(true, config);
 applyAppearance(config);
 if (params.has('panel')) buildUI('123456789', config);

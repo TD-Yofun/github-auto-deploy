@@ -55,7 +55,7 @@ interface IssuesPayload {
   issuesDashboardSurfaceLayoutRoute?: { sso?: { sso_organizations?: { login: string; name?: string }[] } };
 }
 
-const LIMIT = 20;
+export const ISSUE_LIMIT = 20;
 
 async function dashboardIssues(relation: IssueRelation): Promise<IssueList> {
   const payload = await fetchEmbeddedPayload<IssuesPayload>(searchUrl(queries[relation]));
@@ -142,5 +142,5 @@ async function search(relation: IssueRelation): Promise<IssueList> {
 
 export async function fetchIssues(): Promise<IssueList> {
   const [assigned, created] = await Promise.all([search('assigned'), search('created')]);
-  return { items: [...assigned.items, ...created.items].slice(0, LIMIT), total: assigned.total + created.total };
+  return { items: [...assigned.items, ...created.items], total: assigned.total + created.total };
 }

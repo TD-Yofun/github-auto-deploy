@@ -3,12 +3,13 @@
  * opens the CI details modal); review queues stay plain: title, repository, author, age.
  */
 import {
-  fetchPullRequests, fetchPullRequestStatus, pullRequestSearchUrl,
+  REVIEW_LIMIT, fetchPullRequests, fetchPullRequestStatus, pullRequestSearchUrl,
   type PullRequest, type PullRequestKind, type PullRequestStatus,
 } from '../../core/pull-requests';
 import { LoginRequiredError } from '../../core/github';
 import { getSsoOrganizations } from '../../core/sso';
 import { esc, timeAgo } from '../../utils/helpers';
+import { createFilters } from './filters';
 import { openCiModal } from './ci-modal';
 import { errorChips, loadingChips, renderStatusChips } from './chips';
 import { renderEmptyState, type EmptyStateOptions } from './empty-state';
@@ -17,6 +18,7 @@ import { ICON_DRAFT, ICON_PULL } from '../icons';
 export interface CardController {
   el: HTMLElement;
   refresh(force?: boolean): Promise<void>;
+  resetFilters?(): void;
 }
 
 interface Options {
@@ -47,9 +49,13 @@ export function createPullRequestCard(options: Options): CardController {
   let state: State = { kind: 'loading' };
   let generation = 0;
 
-  const rowHtml = (pr: PullRequest): string => `<li class="aad-pr-row" data-url="${esc(pr.url)}">
+  const filters = options.showStatus
+    ? createFilters(el, [['ready', 'Ready', 'success'], ['failure', 'CI failed', 'danger'], ['waiting', 'Waiting', 'attention'], ['draft', 'Drafts']])
+    : createFilters(el, [['requested', 'Requested'], ['reviewing', 'In progress']], REVIEW_LIMIT);
+
+  const rowHtml = (pr: PullRequest): string => `<li class="aad-pr-row" data-url="${esc(pr.url)}" data-groups="${pr.reviewQueue ?? (pr.isDraft ? 'draft' : 'loading')}">
     <span class="aad-row-icon aad-row-icon--${pr.isDraft ? 'draft' : 'open'}" title="${pr.isDraft ? 'Draft pull request' : 'Open pull request'}">${pr.isDraft ? ICON_DRAFT : ICON_PULL}</span>
-    <a class="aad-pr-title" href="${esc(pr.url)}" title="${esc(pr.title)}" target="_blank" rel="noopener">${esc(pr.title)}</a>
+    <a class="aad-pr-title" href="${esc(pr.url)}" title="${esc(pr.title).replace(/"/g, '&quot;')}" target="_blank" rel="noopener">${esc(pr.title)}</a>
     <div class="aad-pr-meta">${esc(pr.owner)}/${esc(pr.repo)} #${esc(pr.number)}${!options.showStatus && pr.author ? ` · ${esc(pr.author)}` : ''} · ${esc(timeAgo(pr.updatedAt))}</div>
     ${options.showStatus ? `<div class="aad-chips" data-chips>${loadingChips()}</div>` : ''}
   </li>`;
@@ -73,27 +79,38 @@ export function createPullRequestCard(options: Options): CardController {
       }
       return renderEmptyState(options.empty);
     }
-    const more = state.total > state.items.length
-      ? `<div class="aad-hint aad-hint--center">Showing ${state.items.length} of ${state.total} · <a class="aad-link" href="${esc(pullRequestSearchUrl(options.kind))}" target="_blank" rel="noopener">View all</a></div>` : '';
+    const shown = Math.min(state.items.length, options.showStatus ? Infinity : REVIEW_LIMIT);
+    const more = state.total > shown
+      ? `<div class="aad-hint aad-hint--center">Showing ${shown} of ${state.total} · <a class="aad-link" href="${esc(pullRequestSearchUrl(options.kind))}" target="_blank" rel="noopener">View all</a></div>` : '';
     return `<ul class="aad-list">${state.items.map(rowHtml).join('')}</ul>${more}`;
   }
 
   function render(): void {
     options.onCount?.(state.kind === 'ready' ? state.total : null);
-    const summary = state.kind === 'ready' && state.total > 0 ? `${state.total} ${state.total === 1 ? 'pull request' : 'pull requests'}` : '';
     el.innerHTML = `<div class="aad-panel-bar">
-      <span class="aad-hint">${summary}</span>
+      ${state.kind === 'ready' && state.items.length ? filters.buttons(state.total) : ''}
       <span class="aad-card-actions">
         <a class="aad-link" href="${esc(pullRequestSearchUrl(options.kind))}" target="_blank" rel="noopener">View all</a>
         <button type="button" class="aad-icon-btn" data-refresh title="Refresh" aria-label="Refresh ${esc(options.title)}" ${state.kind === 'loading' ? 'disabled' : ''}>↻</button>
       </span>
     </div><div class="aad-panel-body">${body()}</div>`;
+    filters.apply();
   }
 
   function paintStatus(pr: PullRequest, status: PullRequestStatus | null): void {
     const row = [...el.querySelectorAll<HTMLElement>('.aad-pr-row')].find((r) => r.dataset.url === pr.url);
-    const chips = row?.querySelector('[data-chips]');
-    if (chips) chips.innerHTML = status ? renderStatusChips(status) : errorChips();
+    if (!row) return;
+    row.querySelector('[data-chips]')!.innerHTML = status ? renderStatusChips(status) : errorChips();
+    const draft = pr.isDraft || status?.merge === 'draft';
+    const groups = draft ? ['draft'] : [];
+    if (status?.ci === 'failure') groups.push('failure');
+    if (status && !draft) {
+      if (status.ci === 'pending' || status.ci === 'approval' || status.review === 'required' ||
+          (status.merge === 'blocked' && status.ci !== 'failure')) groups.push('waiting');
+      else if (status.merge === 'ready' && status.ci !== 'failure' && status.review !== 'changes_requested') groups.push('ready');
+    }
+    row.dataset.groups = groups.join(' ');
+    filters.apply();
   }
 
   async function loadStatuses(items: PullRequest[], force: boolean, run: number): Promise<void> {
@@ -147,5 +164,5 @@ export function createPullRequestCard(options: Options): CardController {
     }
   });
   render();
-  return { el, refresh };
+  return { el, refresh, resetFilters: filters.reset };
 }

@@ -9,34 +9,47 @@
  * the tag / remove buttons appear on hover or keyboard focus, so the list stays quiet.
  */
 import {
-  addFavorite, addTag, getFavorites, getTags, hasTag, listTags, MAX_TAG_LENGTH, moveFavorite,
-  parseRepository, removeFavorite, removeTag, subscribeFavorites,
+  addTag, getFavorites, getTags, hasTag, listTags, MAX_TAG_LENGTH, moveFavorite,
+  removeFavorite, removeTag, subscribeFavorites,
 } from '../../core/favorites';
 import { esc } from '../../utils/helpers';
 import { confirmDialog } from '../confirm';
-import { ICON_GRIP, ICON_PIN, ICON_PLAY_CIRCLE, ICON_PULL, ICON_TAG } from '../icons';
+import { ICON_CHEVRON_RIGHT, ICON_REPO, ICON_GRIP, ICON_PIN, ICON_PLAY_CIRCLE, ICON_PULL, ICON_TAG } from '../icons';
 import { renderEmptyState } from './empty-state';
-import type { CardController } from './pr-card';
+import { clearRecent, recentRepositories } from '../../core/recent';
+import { createSearchBox } from './search-box';
+import { togglePin } from './pin';
 
-export function createFavoritesCard(): CardController {
+export function createFavoritesCard(organizations: () => string, signal: AbortSignal) {
   const el = document.createElement('section');
-  el.className = 'aad-card';
+  el.className = 'aad-card aad-sidebar';
   el.innerHTML = `<header class="aad-card-header"><h2><span class="aad-title-icon">${ICON_PIN}</span>Pinned repositories<span class="aad-count" data-count></span></h2></header>
-    <div class="aad-card-body">
+    <div class="aad-sidebar-tools">
       <div class="aad-tabs-wrap"><div class="aad-tabs" role="tablist" aria-label="Filter pinned repositories by tag" data-tabs></div></div>
-      <input class="aad-input" type="search" data-filter placeholder="Filter, or add owner/repo…" aria-label="Filter or add pinned repositories" autocomplete="off" spellcheck="false">
-      <div data-hint class="aad-hint" hidden></div>
+    </div>
+    <div class="aad-card-body">
       <div data-list></div>
+      <section class="aad-recent" hidden>
+        <div><button type="button" data-recent-toggle>${ICON_CHEVRON_RIGHT} Recently opened</button>
+          <button type="button" data-clear class="aad-link" title="Clear recently opened repositories">Clear</button></div>
+        <div data-history></div>
+      </section>
     </div>`;
 
-  const input = el.querySelector<HTMLInputElement>('[data-filter]')!;
-  const hint = el.querySelector<HTMLElement>('[data-hint]')!;
+  const recent = el.querySelector<HTMLElement>('.aad-recent')!;
+  const history = recent.querySelector<HTMLElement>('[data-history]')!;
+  const toggle = recent.querySelector<HTMLButtonElement>('[data-recent-toggle]')!;
+  let showRecent = true;
+  let folded = GM_getValue('dashboard_history_folded', false);
   const list = el.querySelector<HTMLElement>('[data-list]')!;
   const count = el.querySelector<HTMLElement>('[data-count]')!;
   const tabs = el.querySelector<HTMLElement>('[data-tabs]')!;
 
   /** Selected tag tab; null is "All". Not persisted: the card always opens on All. */
   let activeTag: string | null = null;
+  const search = createSearchBox(organizations, () => activeTag, signal);
+  el.querySelector('.aad-sidebar-tools')!.prepend(search.el);
+  list.before(search.results);
   /** Repository whose tag popover is open. */
   let editing: string | null = null;
   /** Repository to re-focus after a keyboard move re-rendered the list. */
@@ -98,14 +111,14 @@ export function createFavoritesCard(): CardController {
     const anchor = anchorOf(editing);
     if (anchor) placePopover(anchor); else closePopover();
   };
-  window.addEventListener('scroll', reposition, true);
-  window.addEventListener('resize', reposition);
+  window.addEventListener('scroll', reposition, { capture: true, signal });
+  window.addEventListener('resize', reposition, { signal });
   document.addEventListener('mousedown', (event) => {
     if (editing === null || !el.isConnected) return;
     const target = event.target as HTMLElement;
     if (pop.contains(target) || target.closest('[data-edit-tags]')) return; // the button toggles it itself
     closePopover();
-  });
+  }, { signal });
 
   const sameTag = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
@@ -117,7 +130,7 @@ export function createFavoritesCard(): CardController {
     const items = [{ tag: null as string | null, label: 'All', count: all.length }, ...tags.map((t) => ({ tag: t.tag as string | null, label: t.tag, count: t.count }))];
     tabs.innerHTML = items.map((item) => {
       const on = item.tag === null ? activeTag === null : activeTag !== null && sameTag(activeTag, item.tag);
-      return `<button type="button" role="tab" class="aad-tab${on ? ' is-active' : ''}" data-tab="${item.tag === null ? '' : esc(item.tag)}" aria-selected="${on}" tabindex="${on ? 0 : -1}" title="${item.tag === null ? 'All favorites' : `Tag: ${esc(item.tag)}`}"><span class="aad-tab-label">${esc(item.label)}</span><span class="aad-tab-count">${item.count}</span></button>`;
+      return `<button type="button" role="tab" class="aad-tab${on ? ' is-active' : ''}" data-tab="${item.tag === null ? '' : esc(item.tag)}" aria-selected="${on}" tabindex="${on ? 0 : -1}" title="${item.tag === null ? 'All pinned repositories' : `Tag: ${esc(item.tag)}`}"><span class="aad-tab-label">${esc(item.label)}</span><span class="aad-tab-count">${item.count}</span></button>`;
     }).join('');
     updateFade();
   }
@@ -140,7 +153,9 @@ export function createFavoritesCard(): CardController {
   }
 
   tabs.addEventListener('scroll', updateFade, { passive: true });
-  new ResizeObserver(updateFade).observe(tabs);
+  const observer = new ResizeObserver(updateFade);
+  observer.observe(tabs);
+  signal.addEventListener('abort', () => observer.disconnect());
   // A plain mouse wheel scrolls the strip sideways while it can; at either end the page scrolls on.
   tabs.addEventListener('wheel', (event) => {
     if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || tabs.scrollWidth <= tabs.clientWidth) return;
@@ -163,32 +178,53 @@ export function createFavoritesCard(): CardController {
     </div>`;
   }
 
+  function renderRecent(): void {
+    const names = showRecent ? recentRepositories() : [];
+    recent.hidden = !names.length;
+    history.hidden = folded;
+    toggle.setAttribute('aria-expanded', String(!folded));
+    history.innerHTML = names.map(name => `<div>${ICON_REPO}
+      <a href="https://github.com/${esc(name)}" title="${esc(name)}" target="_blank" rel="noopener">${esc(name)}</a>
+      <button type="button" class="aad-icon-btn" data-recent-pin="${esc(name)}" title="Pin ${esc(name)}">${ICON_PIN}</button>
+    </div>`).join('');
+  }
+  toggle.onclick = () => {
+    folded = !folded;
+    GM_setValue('dashboard_history_folded', folded);
+    renderRecent();
+  };
+  recent.querySelector<HTMLButtonElement>('[data-clear]')!.onclick = async () => {
+    const confirmed = await confirmDialog({
+      title: 'Clear recently opened repositories?',
+      message: 'This clears local history for this account. Pinned repositories and tags are kept.',
+      confirmLabel: 'Clear',
+    });
+    if (confirmed) { clearRecent(); renderRecent(); }
+  };
+  history.onclick = event => {
+    const pin = (event.target as HTMLElement).closest<HTMLElement>('[data-recent-pin]')?.dataset.recentPin;
+    if (pin) void togglePin(pin, activeTag);
+  };
+
   function render(): void {
     renderList();
     renderPopover();
+    renderRecent();
+    search.render();
   }
 
   function renderList(): void {
     const all = getFavorites();
     renderTabs();
-    const query = input.value.trim().toLowerCase();
-    const inTab = activeTag ? all.filter((f) => hasTag(f, activeTag!)) : all;
-    const shown = query ? inTab.filter((f) => f.toLowerCase().includes(query)) : inTab;
+    const shown = activeTag ? all.filter((f) => hasTag(f, activeTag!)) : all;
     count.textContent = all.length ? String(all.length) : '';
 
-    const candidate = parseRepository(input.value);
-    const addable = !!candidate && !all.some((f) => f.toLowerCase() === candidate.toLowerCase());
-    hint.hidden = !addable;
-    hint.textContent = addable ? `Press Enter to add ${candidate}${activeTag ? ` (tagged ${activeTag})` : ''}` : '';
-
     if (shown.length === 0) {
-      list.innerHTML = all.length === 0
-        ? renderEmptyState({ icon: 'pin', title: 'No pinned repositories yet', message: 'Click the pin on a search result, or type owner/repo above and press Enter.' })
-        : renderEmptyState({ icon: 'search', title: 'No matching pinned repositories', message: addable ? `Press Enter to add ${candidate}.` : 'Try a different keyword.' });
+      list.innerHTML = renderEmptyState({ icon: 'pin', title: 'No pinned repositories yet', message: 'Click the pin on a search result, or type owner/repo above and press Enter.' });
       return;
     }
     // Rows of a filtered or tagged list do not map onto positions of the full list, so reordering is off.
-    const sortable = !query && !activeTag && all.length > 1;
+    const sortable = !activeTag && all.length > 1;
     list.innerHTML = `<ul class="aad-list">${shown.map((name) => {
       const tags = getTags(name);
       const open = editing !== null && editing.toLowerCase() === name.toLowerCase();
@@ -288,18 +324,6 @@ export function createFavoritesCard(): CardController {
     }
   });
 
-  input.addEventListener('input', render);
-  input.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter') return;
-    event.preventDefault();
-    const name = parseRepository(input.value);
-    if (name && addFavorite(name)) {
-      if (activeTag) addTag(name, activeTag); // added from a tag tab: it belongs to that tag
-      input.value = '';
-    }
-    render();
-  });
-
   /** Unpinning also drops the tags, so it is confirmed. */
   async function confirmRemove(name: string): Promise<void> {
     const tags = getTags(name);
@@ -377,7 +401,7 @@ export function createFavoritesCard(): CardController {
     tabs.querySelector<HTMLElement>('.aad-tab.is-active')?.focus({ preventScroll: true });
   });
 
-  subscribeFavorites(render);
+  signal.addEventListener('abort', subscribeFavorites(render));
   render();
-  return { el, refresh: async () => render() };
+  return { el, search, refresh: render, setRecent(enabled: boolean) { showRecent = enabled; renderRecent(); } };
 }

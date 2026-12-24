@@ -39,7 +39,7 @@ export function choiceMenu<T extends string>(
 
   function open() {
     button.focus({ preventScroll: true });
-    const pane = host.closest('.aad-st-content')!.getBoundingClientRect();
+    const pane = host.closest('.aad-st-content, .aad-work')!.getBoundingClientRect();
     const rect = button.getBoundingClientRect();
     list.hidden = false;
     list.style.maxHeight = '';

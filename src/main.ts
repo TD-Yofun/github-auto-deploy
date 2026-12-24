@@ -24,7 +24,8 @@ import {
 } from './ui/ui';
 import { initSettings, openSettings, setUpdateRequired } from './ui/settings';
 import { renderUpdateNotice } from './ui/update-notice';
-import { mountDashboard, updateDashboardOrganizations, updateDashboardPanels } from './ui/dashboard/dashboard';
+import { trackRepository } from './core/recent';
+import { mountDashboard, updateDashboardLayout, updateDashboardOrganizations, updateDashboardPanels } from './ui/dashboard/dashboard';
 import { resetOrganizationCache } from './core/organizations';
 
 const config = loadConfig();
@@ -570,7 +571,8 @@ function checkPage(): void {
   const params = parseUrl();
   const onTarget = !!params && isDeployPRDPage();
 
-  mountDashboard(versionGate === 'ok' && location.pathname === '/' && config.homeDashboard, config.organizations, config.panels);
+  mountDashboard(versionGate === 'ok' && location.pathname === '/' && config.homeDashboard, config);
+  trackRepository(versionGate === 'ok' && config.homeDashboard && config.layout.recent);
   applyAppearance(versionGate === 'ok' ? config : null);
 
   if (!onTarget) {
@@ -599,12 +601,15 @@ function onConfigChange(key: keyof Config): void {
     case 'themeSettings':
       applyAppearance(versionGate === 'ok' ? config : null);
       break;
+    case 'layout':
+      updateDashboardLayout();
+      break;
     case 'panels':
       updateDashboardPanels(config.panels);
       break;
     case 'organizations':
       resetOrganizationCache();
-      updateDashboardOrganizations(config.organizations);
+      updateDashboardOrganizations();
       break;
     // `interval` is read on every poll tick, nothing to apply.
   }

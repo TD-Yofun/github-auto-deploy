@@ -60,7 +60,7 @@
 
 ### 设置
 
-GitHub 顶部 header 图标区（Issues / Pull requests / Inbox 旁）新增了设置入口；运行面板标题栏和 Tampermonkey 菜单（**⚙ Settings**）打开的是同一个对话框。修改即时生效。对话框左侧是菜单、右侧是所选内容：**Monitoring**（轮询间隔、日志提示）、**Dashboard**（工作面板开关、组织）、**Appearance**（主题与动画）和 **About**（版本、链接）；下次打开会停在上次使用的菜单，窄屏时菜单变成顶部标签行（方向键 / Home / End 切换）。
+GitHub 顶部 header 图标区（Issues / Pull requests / Inbox 旁）新增了设置入口；运行面板标题栏和 Tampermonkey 菜单（**⚙ Settings**）打开的是同一个对话框。修改即时生效。对话框左侧是菜单、右侧是所选内容：**Monitoring**（轮询间隔、日志提示）、**Dashboard**（工作面板开关、组织、布局和面板顺序）、**Appearance**（主题与动画）和 **About**（版本、链接）；下次打开会停在上次使用的菜单，窄屏时菜单变成顶部标签行（方向键 / Home / End 切换）。
 
 **Settings → Appearance** 默认开启 **Automatic holiday themes**。按本地日期在节日当天及前后各 7 天启用对应主题，共 15 天。圣诞主题从 12 月 18 日持续到次年 1 月 1 日，春节主题以农历正月初一为中心。其余日期使用 GitHub 默认外观。关闭自动切换会立即恢复 GitHub 默认外观。
 
@@ -112,19 +112,22 @@ GitHub 顶部 header 图标区（Issues / Pull requests / Inbox 旁）新增了�
 
 在 `github.com/` 首页，脚本用工作面板替换 GitHub 原生首页内容（只是隐藏：在设置里关闭 **Work dashboard** 即可恢复原页面）：
 
-- **搜索框** —— 聚焦后输入即可同时搜索组织内的仓库**和你个人账号下的仓库**（当前登录用户从页面读取，无需配置），结果以悬浮框显示；↑/↓ 选择、Enter 打开、图钉 📌 固定到 Pinned 列表。组织会自动识别（先读 GitHub 首页内嵌的组织列表，再读账号切换器，最后是待授权 SSO 的组织），也可在 **设置 → Dashboard → Organizations** 中指定。
-- **Pinned repositories（固定仓库）** —— 本脚本自己的列表（存于 Tampermonkey 存储，与 GitHub 的 star 无关，所以用图钉 📌 而不是 ☆），带 PRs / Actions 快捷链接。在搜索结果里点图钉添加，或输入 `owner/repo`（或粘贴仓库 URL）后按 Enter 添加；输入即过滤。**标签**：点每行的标签按钮会弹出一个小浮层来给仓库打标签（输入后回车，或点选已有标签；点击浮层以外任何位置或按 Esc 关闭）；标签会以标签页形式显示在列表上方——**All 永远是第一个且默认选中**，后面是每个标签一页（按字母序，带数量），排成一行、每个标签按自身文字宽度显示，下方有可见的横向滚动条（鼠标滚轮、触控板或方向键；渐隐的边缘提示还有更多标签），标签页内仍可文字筛选；每一行默认只显示仓库名和标签，拖拽手柄（位于卡片左内边距、占满整行高度）、PRs / Actions 快捷入口和标签 / 删除按钮在悬停或键盘聚焦时才出现；点 × 取消固定会先弹框确认（取消时其标签也会一并删除；在搜索或 Starred 面板里取消图钉只有该仓库带标签时才确认）。在某个标签页下新增仓库会自动带上该标签。**手动排序**：拖动每行左侧的手柄（⋮⋮），或聚焦手柄后按 ↑ / ↓，顺序会被保存；手柄只在 **All** 页且没有筛选词时显示。
-- **我的 Open PR** —— 带合并状态（可合并 / 冲突 / 落后 / 被阻止）、CI 状态和 Review 状态。如果因为等待 review 而被阻止，会直接写明在等谁（例如 *Awaiting Talkdesk/industries*）；悬停标签可看 GitHub 的原始说明。点击 **CI** 标签会弹出 modal，列出全部检查项（失败的在前，其次是需要审批、运行中、通过、跳过），含耗时、*Required* 标记和日志链接。
-- **需要我 Review 的 PR** —— 只显示和你个人相关的 review：**点名我的请求**（`user-review-requested`），加上**我已经开始 review、还没整体通过的 PR**（`reviewed-by:@me`，不含我自己的 PR）。只是通过团队（如 CODEOWNERS）间接到达我的请求被有意排除——在大型组织里那会是几百条。该卡片只是简单列表（标题、仓库、作者、时间），合并 / CI / Review 状态只在我自己的 PR 上显示。
+- **查找或固定仓库** —— 按 `Alt+K` 聚焦侧栏搜索框，先显示当前标签下的固定仓库，再补充组织和个人仓库。用 ↑ / ↓ 选择，Enter 打开，Esc 清空。输入 `owner/repo` 或粘贴 GitHub 仓库链接后按 Enter，可直接固定新仓库。组织默认自动识别，也可以在 **Settings → Dashboard → Organizations** 指定。
+- **Recently opened** —— 按登录账号在本地保留最近访问的最多 5 个未固定仓库。可折叠、清空或点图钉固定。关闭后停止记录并隐藏列表，已有记录保留。
+- **Pinned repositories（固定仓库）** —— 图钉将仓库保存在 Tampermonkey 中，和 GitHub 的 Starred 独立。悬停或聚焦一行可打开 PRs、Actions、编辑标签或取消固定。在标签页内从搜索结果或最近访问中固定仓库，会自动添加当前标签。切回 **All** 并清空搜索后，拖动左侧手柄或聚焦后按 ↑ / ↓ 调整顺序。
+- **My PRs（我的 Open PR）** —— 带合并状态（可合并 / 冲突 / 落后 / 被阻止）、CI 状态和 Review 状态。如果因为等待 review 而被阻止，会直接写明在等谁（例如 *Awaiting Talkdesk/industries*）；悬停标签可看 GitHub 的原始说明。点击 **CI** 标签会弹出 modal，列出全部检查项（失败的在前，其次是需要审批、运行中、通过、跳过），含耗时、*Required* 标记和日志链接。
+- **Reviews（需要我 Review 的 PR）** —— 只显示和你个人相关的 review：**点名我的请求**（`user-review-requested`），加上**我已经开始 review、还没整体通过的 PR**（`reviewed-by:@me`，不含我自己的 PR）。只是通过团队（如 CODEOWNERS）间接到达我的请求被有意排除——在大型组织里那会是几百条。该卡片只是简单列表（标题、仓库、作者、时间），合并 / CI / Review 状态只在我自己的 PR 上显示。
 - **Issues** —— 和你相关的 open 状态 issue：**指派给你的**排在前面，其后是**你创建且未指派给你的**（只是 @ 提到你的 issue 会被有意排除）。每行显示仓库、时间、评论数、关系标记和最多 3 个标签（其余显示 `+N`）。如果 GitHub 的 `/issues?q=…` 页面缺少内嵌列表，面板会自动改用 GitHub 的 Issue 搜索，并显示每条结果的创建时间。
 - **Starred** —— 你在 **GitHub 上 star 的仓库**（最近一页共 30 个，来自个人页的 Stars 标签：描述、语言、star 数、最近更新）。它**不是** Pinned 列表：star 是 GitHub 的书签，pin 是本面板自己的快捷入口。每行末尾的图钉按钮可把该仓库固定到侧栏（已固定时会高亮）。
-- **Contributions** —— 你近一年的贡献图（个人页上的那张热力图，读取自 `/users/<你>/contributions`）、年度总数，以及活跃天数、当前/最长连续天数、最活跃的一天。鼠标悬停某一天可看到当天数量。
+- **Contributions** —— 查看近 12 个月或指定自然年的贡献图、总数、活跃天数、连续天数和最活跃的一天。悬停查看当天数量，过去的年份显示年末连续天数。
 
 空状态和错误状态统一显示「图标 + 标题 + 说明」（无需 review、SSO 隐藏了结果、GitHub 无法访问等）。
 
-布局：左侧是固定宽度的**侧栏**（Pinned 固定仓库，作为导航始终可见），右侧是**工作区**，用**标签页**承载待办队列——*My pull requests*、*Review requested*、*Issues*、*Starred* 和 *Contributions*。数量徽标（有待你 review 的会标红）在该标签被打开过之后才出现。选中的标签会被记住。**面板只在第一次显示时才请求数据**（页面打开时正在显示的那个标签，以及之后你点开的每个标签），没打开过的标签不发任何请求。**设置 → Dashboard → Panels** 可单独开关每个面板——全部关闭时收藏夹占满整行。宽度低于 860px 时侧栏移到工作区上方。新增队列只需在 `dashboard/dashboard.ts` 的 `panels` 里加一项。
+**Settings → Dashboard → Layout** 可设置密度、侧栏宽度、默认面板（默认沿用上次访问）、最近访问和快捷筛选。侧栏默认自适应，可折叠。拖动分隔条或聚焦后按 ← / → 调宽，双击恢复自适应。自定义宽度为 280–480px，最多占可用宽度的 40%。低于 860px 时侧栏移至工作区上方。
 
-侧栏和列表面板等高，内容过长时各自滚动。My pull requests 最多显示 10 条，Review requested 和 Issues 各最多显示 20 条，列表未显示完整时底部有 “Showing N of M” 提示。Contributions 面板按内容决定高度，贡献图自动铺满可用宽度，窄屏下可横向滚动，默认显示最新一周。
+**Panels** 可开关面板并拖动排序，手柄也支持 ↑ / ↓。关闭全部面板时固定仓库占满整行。每个面板首次显示时才加载数据，随后才显示数量徽标。切换本地筛选不会重新请求。My PRs 可筛选可合并、CI 失败、等待中或草稿，Reviews 可区分新请求和进行中，Issues 按指派或创建筛选，Starred 可组合语言和最近 7 天更新条件。
+
+侧栏和工作区各自滚动，短列表按内容收高。筛选仅覆盖已加载数据。My PRs 最多显示 10 条，Reviews 和 Issues 每个筛选最多显示 20 条。贡献图在空间不足时可横向滚动，默认显示最新一周。
 
 所有数据都通过已登录会话读取 GitHub 自身的 JSON（搜索页数据，以及 PR 页面的 `page_data/merge_box` 和 `status_checks`），不保存也不需要 Token。状态按 head commit 缓存 2 分钟，切回标签页超过 3 分钟会自动刷新。
 
@@ -230,6 +233,8 @@ src/
   core/
     report.ts          ← 报告数据模型 + Markdown 导出（core）
     config.ts          ← 持久化配置（interval、saveLog 提示、panelVisible、homeDashboard、organizations）
+    dashboard-layout.ts ← 面板定义和布局偏好
+    recent.ts          ← 最近访问的仓库
     state.ts           ← 运行时状态类型 + 看门狗常量
     log-store.ts       ← 始终开启的日志持久化（批量缓冲、防抖写盘）
     session.ts         ← 跨刷新的 session 持久化
@@ -262,7 +267,7 @@ src/
     particles.ts       ← 背景飘雪、落梅、远近层次和阵风
     confirm.ts         ← 危险操作的确认弹框
     ui.ts              ← 面板构建、渲染、事件绑定、报告渲染
-    dashboard/         ← 工作面板：dashboard.ts（挂载）、pr-card、issue-panel、starred-panel、contributions-panel、panels、pin、favorites-card、search-box、chips、sso-notice
+    dashboard/         ← 工作面板：dashboard.ts（挂载）、pr-card、issue-panel、starred-panel、contributions-panel、filters、sidebar、layout-settings、pin、favorites-card、search-box、chips、sso-notice
   utils/
     helpers.ts         ← ts()、esc()、formatDuration()
     url.ts             ← URL 解析 + Deploy (PRD) 页面检测

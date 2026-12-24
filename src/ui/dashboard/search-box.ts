@@ -1,8 +1,7 @@
-/** Repository search over the organizations and your own account: results appear in a floating panel while the input has focus. */
-import { isFavorite, subscribeFavorites } from '../../core/favorites';
+import { getFavorites, hasTag, isFavorite, parseRepository } from '../../core/favorites';
 import { LoginRequiredError } from '../../core/github';
 import { getCurrentLogin, getOrganizations } from '../../core/organizations';
-import { searchRepositories, type RepositoryHit, type RepositorySearchResult } from '../../core/repo-search';
+import { searchRepositories, type RepositoryHit } from '../../core/repo-search';
 import { getSsoOrganizations } from '../../core/sso';
 import { esc, renderMarked } from '../../utils/helpers';
 import { ICON_PIN, ICON_REPO, ICON_SEARCH } from '../icons';
@@ -10,156 +9,138 @@ import { renderEmptyState } from './empty-state';
 import { togglePin } from './pin';
 import { renderSsoNotice } from './sso-notice';
 
-const DEBOUNCE_MS = 250;
-const MAX_RESULTS = 10;
-
-type State =
-  | { kind: 'idle' }
-  | { kind: 'loading' }
-  | { kind: 'error'; message: string }
-  | { kind: 'ready'; query: string; result: RepositorySearchResult };
-
-export interface SearchBox {
-  el: HTMLElement;
-  /** Re-detect organizations (after the setting changed) and refresh the placeholder. */
-  reset(): void;
-}
-
-export function createSearchBox(getOrganizationSetting: () => string): SearchBox {
+export function createSearchBox(
+  getOrganizationSetting: () => string, tag: () => string | null, signal: AbortSignal,
+) {
   const el = document.createElement('div');
   el.className = 'aad-search';
-  el.innerHTML = `<span class="aad-search-icon" aria-hidden="true">${ICON_SEARCH}</span><input class="aad-input aad-search-input" type="search" role="combobox" aria-expanded="false" aria-controls="aad-search-results" aria-label="Search organization and personal repositories" placeholder="Search repositories…" autocomplete="off" spellcheck="false">
-    <div class="aad-popover" id="aad-search-results" role="listbox" hidden></div>`;
-  const input = el.querySelector<HTMLInputElement>('input')!;
-  const popover = el.querySelector<HTMLElement>('.aad-popover')!;
-
-  let state: State = { kind: 'idle' };
-  let open = false;
-  let active = 0;
+  el.innerHTML = `<span class="aad-search-icon" aria-hidden="true">${ICON_SEARCH}</span>
+    <input class="aad-input aad-search-input" type="search" role="combobox" aria-expanded="false"
+      aria-controls="aad-search-results" aria-label="Find or pin a repository" title="Find or pin a repository (Alt+K)"
+      aria-keyshortcuts="Alt+K" placeholder="Find or pin a repository…" autocomplete="off" spellcheck="false">`;
+  const input = el.querySelector('input')!;
+  const results = document.createElement('div');
+  results.id = 'aad-search-results';
+  results.setAttribute('role', 'listbox');
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let generation = 0;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let organizations: string[] = [];
-
-  /** Human-readable scope: the organizations plus "your repositories". */
-  const scope = (): string => {
-    const parts = [...organizations, ...(getCurrentLogin() ? ['your repositories'] : [])];
-    if (parts.length === 0) return 'your organization';
-    return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-  };
-
-  const hits = (): RepositoryHit[] => (state.kind === 'ready' ? state.result.hits.slice(0, MAX_RESULTS) : []);
-
-  function popoverBody(): string {
-    switch (state.kind) {
-      case 'loading': return '<div class="aad-empty">Searching…</div>';
-      case 'error': return renderEmptyState({ icon: 'alert', title: "Couldn't search", message: state.message, danger: true });
-      case 'ready': {
-        const { query, result } = state;
-        const blocked = getSsoOrganizations().filter((o) => result.ssoBlocked.some((l) => l.toLowerCase() === o.login.toLowerCase()));
-        if (result.hits.length === 0) {
-          return renderEmptyState({ icon: 'search', title: 'No repositories found', message: `Nothing in ${scope()} matches “${query}”.` }) + renderSsoNotice(blocked, true);
-        }
-        return hits().map((hit, index) => {
-          const pinned = isFavorite(hit.fullName);
-          return `<div class="aad-hit${index === active ? ' is-active' : ''}" role="option" aria-selected="${index === active}" data-index="${index}">
-            <span class="aad-row-icon aad-hit-icon" aria-hidden="true">${ICON_REPO}</span>
-            <a class="aad-hit-main" href="${esc(hit.url)}" target="_blank" rel="noopener">
-              <span class="aad-hit-name">${renderMarked(hit.nameMarked)}${hit.archived ? ' <span class="aad-chip aad-chip--muted">Archived</span>' : ''}${hit.isPublic ? '' : ' <span class="aad-chip aad-chip--muted">Private</span>'}</span>
-              ${hit.descriptionMarked ? `<span class="aad-hit-desc">${renderMarked(hit.descriptionMarked)}</span>` : ''}
-              ${hit.language ? `<span class="aad-hit-lang">${esc(hit.language)}</span>` : ''}
-            </a>
-            <button type="button" class="aad-icon-btn aad-pin${pinned ? ' is-on' : ''}" data-pin="${esc(hit.fullName)}" aria-pressed="${pinned}" title="${pinned ? 'Unpin from the dashboard' : 'Pin to the dashboard'}" aria-label="${pinned ? 'Unpin' : 'Pin'} ${esc(hit.fullName)}">${ICON_PIN}</button>
-          </div>`;
-        }).join('') + renderSsoNotice(blocked, true);
-      }
-      default: {
-        return renderEmptyState({ icon: 'search', title: 'Search repositories', message: `Type a name to search in ${scope()}.` }) + renderSsoNotice(getSsoOrganizations(), true);
-      }
-    }
-  }
+  let remote: RepositoryHit[] = [];
+  let names: string[] = [];
+  let message = '';
+  let notice = '';
+  let active = 0;
 
   function render(): void {
-    popover.hidden = !open;
-    input.setAttribute('aria-expanded', String(open));
-    if (open) popover.innerHTML = popoverBody();
-  }
-
-  async function run(query: string): Promise<void> {
-    const run = ++generation;
-    state = { kind: 'loading' };
-    active = 0;
-    render();
-    try {
-      organizations = await getOrganizations(getOrganizationSetting());
-      const user = getCurrentLogin();
-      if (organizations.length === 0 && !user) throw new Error('No organization found. Set one in the settings.');
-      const result = await searchRepositories(organizations, query, user);
-      if (run === generation) state = { kind: 'ready', query, result };
-    } catch (error) {
-      if (run !== generation) return;
-      state = { kind: 'error', message: error instanceof LoginRequiredError ? 'Sign in to GitHub to search' : (error as Error).message };
-    }
-    render();
-  }
-
-  function schedule(): void {
-    if (timer) clearTimeout(timer);
     const query = input.value.trim();
-    if (!query) {
-      generation++;
-      state = { kind: 'idle' };
-      render();
-      return;
+    results.hidden = !query;
+    input.setAttribute('aria-expanded', String(!!query));
+    input.removeAttribute('aria-activedescendant');
+    if (!query) { results.replaceChildren(); names = []; return; }
+    const candidate = parseRepository(query);
+    const current = tag();
+    const local = getFavorites().filter(name => (!current || hasTag(name, current)) &&
+      name.toLowerCase().includes((candidate || query).toLowerCase()));
+    const matches = new Map(local.map(name => [name.toLowerCase(), name]));
+    const hits = new Map(remote.map(hit => [hit.fullName.toLowerCase(), hit]));
+    for (const [id, hit] of hits) {
+      if (matches.has(id)) continue;
+      if (current && isFavorite(hit.fullName) && !hasTag(hit.fullName, current)) continue;
+      matches.set(id, hit.fullName);
     }
-    timer = setTimeout(() => void run(query), DEBOUNCE_MS);
+    if (candidate && isFavorite(candidate)) matches.set(candidate.toLowerCase(), candidate);
+    names = [...matches.values()];
+    if (active >= names.length) active = 0;
+    const add = candidate && !isFavorite(candidate);
+    const hint = add ? `Press Enter to pin ${candidate}${current ? ` with tag “${current}”` : ''}.` : '';
+    const rows = names.map((name, i) => {
+      const pinned = isFavorite(name);
+      const hit = hits.get(name.toLowerCase());
+      const detail = hit ? [hit.archived && 'Archived', !hit.isPublic && 'Private', hit.language].filter(Boolean).join(' · ') : '';
+      const action = pinned ? 'Unpin' : 'Pin';
+      return `<div class="aad-hit${active === i ? ' is-active' : ''}" id="aad-hit-${i}" role="option" aria-selected="${active === i}">
+        <span class="aad-row-icon aad-hit-icon" aria-hidden="true">${ICON_REPO}</span>
+        <a class="aad-hit-main" href="https://github.com/${esc(name)}" target="_blank" rel="noopener">
+          <span class="aad-hit-name">${hit ? renderMarked(hit.nameMarked) : esc(name)}</span>
+          ${hit?.descriptionMarked ? `<span class="aad-hit-desc">${renderMarked(hit.descriptionMarked)}</span>` : ''}
+          ${detail ? `<span class="aad-hit-lang">${esc(detail)}</span>` : ''}
+        </a>
+        <button type="button" class="aad-icon-btn aad-pin${pinned ? ' is-on' : ''}" data-pin="${esc(name)}"
+          aria-pressed="${pinned}" title="${action} ${esc(name)}">${ICON_PIN}</button>
+      </div>`;
+    }).join('');
+    const status = hint || message;
+    const summary = status ? `<div class="aad-hint" role="status">${esc(status)}</div>` : '';
+    const empty = !rows && !status ? renderEmptyState({
+      icon: 'search', title: 'No repositories found', message: 'Try another name or enter owner/repo to pin it.',
+    }) : '';
+    results.innerHTML = summary + rows + empty + notice;
+    if (names.length) input.setAttribute('aria-activedescendant', `aad-hit-${active}`);
   }
 
-  function setOpen(value: boolean): void {
-    open = value;
+  async function run(query: string, runId: number): Promise<void> {
+    try {
+      const orgs = await getOrganizations(getOrganizationSetting());
+      if (runId !== generation) return;
+      const login = getCurrentLogin();
+      if (!orgs.length && !login) throw new Error('No organization found. Set one in the settings.');
+      const result = await searchRepositories(orgs, query, login);
+      if (runId !== generation) return;
+      remote = result.hits.slice(0, 10);
+      message = '';
+      notice = renderSsoNotice(getSsoOrganizations().filter(o =>
+        result.ssoBlocked.some(l => l.toLowerCase() === o.login.toLowerCase())), true);
+    } catch (error) {
+      if (runId !== generation) return;
+      message = error instanceof LoginRequiredError ? 'Sign in to GitHub to search' : (error as Error).message;
+    }
     render();
   }
 
-  input.addEventListener('focus', () => setOpen(true));
-  input.addEventListener('input', () => { setOpen(true); schedule(); });
-  input.addEventListener('keydown', (event) => {
-    const list = hits();
-    if (event.key === 'Escape') { setOpen(false); input.blur(); return; }
-    if (!open) { if (event.key === 'ArrowDown') setOpen(true); return; }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+  function reset(): void {
+    clearTimeout(timer);
+    if (results.parentElement) results.parentElement.scrollTop = 0;
+    const runId = ++generation;
+    const query = input.value.trim();
+    remote = [];
+    active = 0;
+    notice = message = '';
+    // Never send a pasted URL (possibly containing private query parameters) to search.
+    if (query && !parseRepository(query) && !/^https?:/i.test(query)) {
+      message = 'Searching…';
+      timer = setTimeout(() => void run(query, runId), 250);
+    }
+    render();
+  }
+
+  input.addEventListener('input', reset);
+  input.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
       event.preventDefault();
-      if (list.length === 0) return;
-      active = (active + (event.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+      if (input.value) { input.value = ''; reset(); } else input.blur();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (!names.length) return;
+      event.preventDefault();
+      active = (active + (event.key === 'ArrowDown' ? 1 : -1) + names.length) % names.length;
       render();
-      popover.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' });
-    } else if (event.key === 'Enter' && list[active]) {
+      results.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' });
+    } else if (event.key === 'Enter') {
       event.preventDefault();
-      window.open(list[active].url, '_blank', 'noopener');
+      if (event.repeat) return;
+      const candidate = parseRepository(input.value);
+      if (candidate && !isFavorite(candidate)) {
+        void togglePin(candidate, tag());
+        input.value = '';
+        reset();
+      } else if (candidate || names[active]) {
+        window.open('https://github.com/' + (candidate || names[active]), '_blank', 'noopener');
+      }
     }
   });
-  popover.addEventListener('mousedown', (event) => event.preventDefault()); // keep input focus
-  popover.addEventListener('click', (event) => {
+  results.addEventListener('click', event => {
     const pin = (event.target as HTMLElement).closest<HTMLElement>('[data-pin]')?.dataset.pin;
-    if (pin) void togglePin(pin);
+    if (pin) void togglePin(pin, tag());
   });
-  document.addEventListener('mousedown', (event) => {
-    if (open && !el.contains(event.target as Node)) setOpen(false);
-  });
-  subscribeFavorites(() => { if (open && state.kind === 'ready') render(); });
-
-  async function updatePlaceholder(): Promise<void> {
-    try {
-      organizations = await getOrganizations(getOrganizationSetting());
-      if (organizations.length || getCurrentLogin()) input.placeholder = `Search repositories in ${scope()}…`;
-    } catch { /* keep the generic placeholder */ }
-  }
-  void updatePlaceholder();
-
-  return {
-    el,
-    reset() {
-      generation++;
-      state = { kind: 'idle' };
-      void updatePlaceholder().then(() => { if (input.value.trim()) schedule(); else render(); });
-    },
-  };
+  signal.addEventListener('abort', () => { generation++; clearTimeout(timer); });
+  return { el, results, input, render, reset };
 }

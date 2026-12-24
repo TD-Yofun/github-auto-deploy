@@ -1,6 +1,7 @@
 /**
  * Persistent config via GM_getValue / GM_setValue
  */
+import { normalizeLayout, type DashboardLayout } from './dashboard-layout';
 import { themes, type Theme } from '../themes';
 
 type Particles = NonNullable<Theme['particles']>;
@@ -26,6 +27,7 @@ export interface Config {
   homeDashboard: boolean;
   /** Comma-separated organization logins for repository search; empty = detect automatically. */
   organizations: string;
+  layout: DashboardLayout;
   /** Dashboard panels switched on or off by id; a panel that is absent is on. */
   panels: Record<string, boolean>;
 }
@@ -41,6 +43,7 @@ const STORAGE_KEYS: Record<Exclude<keyof Config, 'themeSettings'>, string> = {
   panelVisible: 'panel_visible',
   homeDashboard: 'home_dashboard',
   organizations: 'organizations',
+  layout: 'dashboard_layout',
   panels: 'dashboard_panels',
 };
 
@@ -92,10 +95,17 @@ export function loadConfig(): Config {
     panelVisible: GM_getValue(STORAGE_KEYS.panelVisible, true),
     homeDashboard: GM_getValue(STORAGE_KEYS.homeDashboard, true),
     organizations: String(GM_getValue(STORAGE_KEYS.organizations, '')),
+    layout: normalizeLayout(GM_getValue(STORAGE_KEYS.layout, {})),
     panels: normalizePanels(GM_getValue(STORAGE_KEYS.panels, {})),
   };
 }
 
 export function saveConfigField<K extends keyof typeof STORAGE_KEYS>(key: K, value: Config[K]): void {
   GM_setValue(STORAGE_KEYS[key], value);
+}
+
+/** A different tab may have disabled history since this page loaded. */
+export function historyEnabled(): boolean {
+  return GM_getValue(STORAGE_KEYS.homeDashboard, true) &&
+    GM_getValue<Partial<DashboardLayout>>(STORAGE_KEYS.layout, {})?.recent !== false;
 }
