@@ -150,8 +150,8 @@
     main:is(#ui-service-main-content, #js-repo-pjax-container, :has(#repo-content-pjax-container, run-summary)) {
       background-image: linear-gradient(var(--aad-theme-muted), transparent 240px);
     }
-    // Contain the top margin even when Turbo navigation skips the inner PJAX wrapper.
-    main#js-repo-pjax-container:has(:is(#repo-content-pjax-container, #repo-content-turbo-frame) > .container-xl) {
+    // Contain collapsing top margins inside the themed gradient across both legacy and React repo views.
+    main#js-repo-pjax-container {
       display: flow-root;
     }
     // The repository overview and PR conversation use a centered 1280px column.
