@@ -150,6 +150,10 @@
     main:is(#ui-service-main-content, #js-repo-pjax-container, :has(#repo-content-pjax-container, run-summary)) {
       background-image: linear-gradient(var(--aad-theme-muted), transparent 240px);
     }
+    // Keep the repository container's top margin inside the gradient on pages like Settings.
+    main#js-repo-pjax-container:has(#repo-content-pjax-container > .container-xl) {
+      display: flow-root;
+    }
     // The repository overview and PR conversation use a centered 1280px column.
     @media (min-width: 1400px) {
       body:has(#repos-split-pane-content > .container-xl, #diff-comparison-viewer-container.container-xl) {
