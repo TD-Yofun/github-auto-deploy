@@ -1,5 +1,12 @@
 
 
+## [1.0.30](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.29...v1.0.30) (2026-12-25)
+
+
+### Bug Fixes
+
+* remove top gap on React pull request pages in holiday themes ([d1b7c70](https://github.com/TD-Yofun/github-auto-deploy/commit/d1b7c70f3717e396dfb89021a2055c6c08246722))
+
 ## [1.0.29](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.28...v1.0.29) (2026-12-25)
 
 
