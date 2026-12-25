@@ -1,5 +1,17 @@
 
 
+## [1.0.31](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.30...v1.0.31) (2026-12-25)
+
+
+### Features
+
+* group pinned repositories and add a search dropdown ([4762ed5](https://github.com/TD-Yofun/github-auto-deploy/commit/4762ed55b2a098d8175dae9443abd17c9baeae76))
+
+
+### Documentation
+
+* document local debugging with the Ego development script ([e12553d](https://github.com/TD-Yofun/github-auto-deploy/commit/e12553dc5917d2d3bbc4fcb34325dd798bcdc697))
+
 ## [1.0.30](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.29...v1.0.30) (2026-12-25)
 
 
