@@ -1,5 +1,12 @@
 
 
+## [1.0.28](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.27...v1.0.28) (2026-12-25)
+
+
+### Bug Fixes
+
+* preserve the settings background after Turbo navigation ([052f169](https://github.com/TD-Yofun/github-auto-deploy/commit/052f169e151066f8e1989bed1358723c9412858f))
+
 ## [1.0.27](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.26...v1.0.27) (2026-12-25)
 
 
