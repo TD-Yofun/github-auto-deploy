@@ -23,21 +23,6 @@
   h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; }
 }
 
-.aad-st-body { padding: 0 16px; overflow-y: auto; overscroll-behavior: contain; }
-
-.aad-st-section {
-  padding: 16px 0;
-  & + & { border-top: 1px solid var(--aad-border-muted); }
-  h3 {
-    margin: 0 0 4px;
-    color: var(--aad-fg-muted);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: .3px;
-    text-transform: uppercase;
-  }
-}
-
 .aad-st-row {
   display: flex;
   align-items: flex-start;
@@ -109,19 +94,6 @@
 .aad-switch input:focus-visible + .aad-switch-track { outline: 2px solid var(--aad-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .aad-switch-track, .aad-switch-track::after { transition: none; }
-}
-
-.aad-st-footer {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  border-top: 1px solid var(--aad-border);
-  color: var(--aad-fg-muted);
-  background: var(--aad-bg-inset);
-  font-size: 12px;
-  a { color: var(--aad-accent); text-decoration: none; &:hover { text-decoration: underline; } }
 }
 
 /* ── Tabbed settings: menu on the left, the selected section on the right ── */

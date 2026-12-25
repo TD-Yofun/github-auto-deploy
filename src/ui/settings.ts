@@ -10,7 +10,7 @@ import { checkLatestVersion, getCurrentVersion, type VersionCheckResult } from '
 import { renderUpdateNotice } from './update-notice';
 import { esc } from '../utils/helpers';
 import { initLayoutSettings } from './dashboard/layout-settings';
-import { CHECK_ICONS, ICON_ACTIVITY, ICON_CLOSE, ICON_HOME, ICON_INFO, ICON_SETTINGS, ICON_STAR } from './icons';
+import { CHECK_ICONS, ICON_ACTIVITY, ICON_CLOSE, ICON_HOME, ICON_INFO, ICON_SETTINGS, ICON_STAR, ICON_UPDATE } from './icons';
 import { lockScroll, unlockScroll } from './scroll-lock';
 
 const ENTRY_ID = 'aad-settings-entry';
@@ -67,6 +67,25 @@ function findLegacyHeaderPoint(): InsertionPoint | null {
   return { parent, before: parent.querySelector(':scope > .AppHeader-user'), template: null };
 }
 
+function renderEntry(button: HTMLElement): void {
+  button.classList.toggle('aad-needs-update', !!updateRequired);
+  if (!updateRequired) {
+    button.title = 'Auto-Approve Deploy settings';
+    button.setAttribute('aria-label', button.title);
+    button.innerHTML = ICON_SETTINGS;
+    return;
+  }
+
+  const { current, latest } = updateRequired;
+  const hint = `v${current} → v${latest} · 更新后可继续使用`;
+  button.removeAttribute('title');
+  button.setAttribute('aria-label', `Update Auto-Approve Deploy, ${hint}`);
+  button.innerHTML = `${ICON_UPDATE}Update
+    <span class="aad-update-tooltip" aria-hidden="true">
+      <strong>Auto-Approve Deploy</strong>${esc(hint)}
+    </span>`;
+}
+
 function ensureEntry(): void {
   reconcileTimer = null;
   if (document.getElementById(ENTRY_ID)) return;
@@ -86,11 +105,8 @@ function ensureEntry(): void {
   } else {
     button.className = 'Button Button--iconOnly Button--secondary Button--medium AppHeader-button';
   }
-  button.title = updateRequired ? 'Auto-Approve Deploy: update required' : 'Auto-Approve Deploy settings';
-  button.classList.toggle('aad-needs-update', !!updateRequired);
-  button.setAttribute('aria-label', 'Auto-Approve Deploy settings');
   button.setAttribute('aria-haspopup', 'dialog');
-  button.innerHTML = ICON_SETTINGS;
+  renderEntry(button);
   button.addEventListener('click', openSettings);
   point.parent.insertBefore(button, point.before);
 }
@@ -119,18 +135,30 @@ function buildUpdateDialog(v: VersionCheckResult): HTMLDivElement {
   overlay.id = OVERLAY_ID;
   overlay.className = 'aad-modal-overlay';
   overlay.innerHTML = `
-    <div id="aad-settings" role="dialog" aria-modal="true" aria-labelledby="aad-settings-title">
-      <div class="aad-st-header">
-        <h2 id="aad-settings-title">Update required</h2>
-        <button type="button" class="aad-icon-btn" data-close title="Close" aria-label="Close">${ICON_CLOSE}</button>
+    <div id="aad-settings" class="aad-update-dialog" role="dialog" aria-modal="true" aria-labelledby="aad-settings-title">
+      <div class="aad-update-header">
+        <span class="aad-update-mark">${ICON_UPDATE}</span>
+        <div>
+          <span>Auto-Approve Deploy</span>
+          <h2 id="aad-settings-title">需要更新脚本</h2>
+        </div>
+        <button type="button" class="aad-icon-btn" data-close aria-label="关闭">${ICON_CLOSE}</button>
       </div>
-      <div class="aad-st-body"><section class="aad-st-section">${renderUpdateNotice(v)}</section></div>
-      <div class="aad-st-footer"><span>All features are disabled until you update.</span></div>
+      ${renderUpdateNotice(v)}
     </div>`;
+  const close = overlay.querySelector<HTMLButtonElement>('[data-close]')!;
+  const install = overlay.querySelector<HTMLAnchorElement>('.aad-version-install')!;
+  overlay.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    if (e.target === (e.shiftKey ? close : install)) {
+      e.preventDefault();
+      (e.shiftKey ? install : close).focus();
+    }
+  });
   overlay.addEventListener('mousedown', (e) => {
     if (e.target === overlay) closeSettings();
   });
-  overlay.querySelector('[data-close]')!.addEventListener('click', closeSettings);
+  close.addEventListener('click', closeSettings);
   return overlay;
 }
 
@@ -339,8 +367,7 @@ function onKeydown(e: KeyboardEvent): void {
 export function setUpdateRequired(info: VersionCheckResult | null): void {
   updateRequired = info;
   const entry = document.getElementById(ENTRY_ID);
-  entry?.classList.toggle('aad-needs-update', !!info);
-  if (entry) entry.title = info ? 'Auto-Approve Deploy: update required' : 'Auto-Approve Deploy settings';
+  if (entry) renderEntry(entry);
   if (document.getElementById(OVERLAY_ID)) { closeSettings(); openSettings(); }
 }
 

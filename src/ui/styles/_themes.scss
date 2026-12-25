@@ -74,7 +74,7 @@
           background: var(--aad-theme-logo, none) center / contain no-repeat;
         }
       }
-      #aad-settings-entry {
+      #aad-settings-entry:not(.aad-needs-update) {
         color: var(--aad-theme-highlight);
         background: var(--aad-theme-settings);
         border-color: var(--aad-theme-settings-border);

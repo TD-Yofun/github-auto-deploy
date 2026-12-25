@@ -65,18 +65,4 @@
   // Primer's AppHeader-button supplies the look; this only guards the fallback.
   cursor: pointer;
   .aad-icon { margin: auto; }
-  &.aad-needs-update {
-    position: relative;
-    &::after {
-      content: '';
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--fgColor-danger, #d1242f);
-      box-shadow: 0 0 0 2px var(--bgColor-default, #fff);
-    }
-  }
 }

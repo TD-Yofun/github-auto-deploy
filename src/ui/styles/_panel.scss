@@ -163,33 +163,3 @@ $ease: cubic-bezier(.4, 0, .2, 1);
 .aad-log-ok { color: var(--aad-success); }
 .aad-log-warn { color: var(--aad-attention); }
 .aad-log-err { color: var(--aad-danger); }
-
-/* ── Outdated-version notice ──────────────────────────── */
-.aad-version-error { color: var(--aad-danger); font-weight: 600; }
-.aad-version-current { margin-top: 4px; font-size: 11px; }
-.aad-version-notes { margin-top: 8px; }
-.aad-version-notes-summary { color: var(--aad-fg-muted); font-size: 11px; cursor: pointer; }
-.aad-version-notes-body {
-  max-height: 180px;
-  margin-top: 4px;
-  padding: 6px 8px;
-  overflow: auto;
-  border: 1px solid var(--aad-border);
-  border-radius: 6px;
-  background: var(--aad-bg-inset);
-  font-size: 11px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.aad-version-actions { margin-top: 8px; }
-.aad-version-install {
-  display: inline-block;
-  padding: 5px 12px;
-  border-radius: 6px;
-  color: #fff !important;
-  background: var(--aad-primary-bg);
-  font-weight: 600;
-  text-decoration: none;
-}
-.aad-version-release { margin-left: 8px; color: var(--aad-accent); font-size: 11px; }
