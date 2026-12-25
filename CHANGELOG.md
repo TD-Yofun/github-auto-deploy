@@ -1,5 +1,12 @@
 
 
+## [1.0.29](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.28...v1.0.29) (2026-12-25)
+
+
+### Features
+
+* redesign header update button and update dialog ([267909b](https://github.com/TD-Yofun/github-auto-deploy/commit/267909b8ac1810b49946bd58c691d6e4bbcb469b))
+
 ## [1.0.28](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.27...v1.0.28) (2026-12-25)
 
 
