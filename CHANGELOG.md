@@ -1,5 +1,12 @@
 
 
+## [1.0.27](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.26...v1.0.27) (2026-12-25)
+
+
+### Bug Fixes
+
+* remove the gap below repository navigation in holiday themes ([290d691](https://github.com/TD-Yofun/github-auto-deploy/commit/290d6918028d9c269352ded2f87745d5dfce7ff1))
+
 ## [1.0.26](https://github.com/TD-Yofun/github-auto-deploy/compare/v1.0.25...v1.0.26) (2026-12-24)
 
 
