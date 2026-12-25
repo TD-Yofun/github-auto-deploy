@@ -59,18 +59,27 @@ function minifyHTML(html: string): string {
 export default defineConfig(({ mode, command }) => {
   const isProd = mode === 'production';
   const isPreview = command === 'serve' && mode === 'preview';
+  const isDevServer = command === 'serve' && !isPreview;
   const fileName = isProd
     ? 'auto-approve-deploy.min.user.js'
     : 'auto-approve-deploy.user.js';
 
   return {
+    define: { __AAD_DEV_SERVER__: isDevServer },
     plugins: [
       ...(!isPreview ? [
         monkey({
           entry: 'src/main.ts',
-          userscript: userscriptConfig,
+          // Preserve the installed loader's header. The plugin hashes it for the
+          // GM bridge, so changing this metadata would require a reinstall.
+          userscript: isDevServer ? {
+            ...userscriptConfig,
+            version: '1.0.31',
+            updateURL: 'none',
+            downloadURL: 'none',
+          } : userscriptConfig,
           build: { fileName },
-          server: { mountGmApi: true },
+          server: { mountGmApi: true, open: false },
         }),
         ...(isProd ? [minifyTemplateStrings()] : []),
       ] : []),

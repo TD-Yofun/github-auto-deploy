@@ -624,7 +624,9 @@ try {
   console.warn(`[AAD] Storage cleanup failed: ${(e as Error).message}`);
 }
 
-void runVersionGate();
+// The local loader runs live source and must never switch to a release asset.
+if (__AAD_DEV_SERVER__) versionGate = 'ok';
+else void runVersionGate();
 
 // Initial + repeated checks (page may load Deploy (PRD) header after document-idle)
 checkPage();

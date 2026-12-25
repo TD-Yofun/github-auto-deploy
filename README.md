@@ -100,7 +100,9 @@ Per-run data (log, session, report) is stored in Tampermonkey storage. On startu
 
 ### Forced Updates
 
-On every GitHub page load the script compares its `@version` with the latest release (cached for 15 minutes). If it is outdated, **all features are disabled** — no monitoring (including resuming after a refresh), no home-page widgets, no settings; the header settings icon becomes a blue **Update** button. Hover over it or focus it with the keyboard to compare versions. Click it to open the update dialog with the install link. The run panel shows the same notice. If the check itself fails (network/GitHub error), the script proceeds so an in-flight deployment is never locked out. A tab that stays open across a new release is only re-checked on the next page load — or immediately via **Settings → About → Check for updates**, which skips the cache, reports "up to date" or a failed check without locking anything, and locks the script on the spot when a newer release exists.
+On each GitHub page load, the installed release compares its `@version` with the latest release and caches the result for 15 minutes. If a newer version is available, monitoring, automatic resume, the dashboard and settings are disabled. The header switches to **Update**. Hover over it or focus it to compare versions. Click it to open the dialog, select **Update now**, confirm in Tampermonkey and refresh the page. The header button, dialog and run panel notice use the selected theme's colors.
+
+**Settings → About → Check for updates** checks immediately, bypassing the cache. An open tab otherwise waits until the next page load. A failed check leaves the script running.
 
 ### Panel Interactions
 
@@ -222,9 +224,7 @@ yarn dev:all          # rebuild both on change
 yarn preview:ui       # local UI preview (settings dialog, run panel) at http://127.0.0.1:5173
 ```
 
-For direct GitHub debugging, run `yarn start` and install the local development
-userscript once from [http://127.0.0.1:5173/__vite-plugin-monkey.install.user.js](http://127.0.0.1:5173/__vite-plugin-monkey.install.user.js).
-After that, refresh any matching GitHub page after changing source files.
+Run `yarn start` and enable [server:Auto-Approve Deploy Gates](http://127.0.0.1:5173/__vite-plugin-monkey.install.user.js) in Tampermonkey. In Ego, use only this local script. Keep Vite running and refresh GitHub to load source changes. **About** shows **Local development**. The local script skips release checks and needs no reinstall after a release. If the server address or loader metadata changes, update the same local script using the address printed by Vite.
 
 ### Project Structure
 

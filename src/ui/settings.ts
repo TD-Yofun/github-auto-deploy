@@ -7,6 +7,7 @@ import { toggleRow } from './settings-controls';
 import { initThemeSettings } from './theme-settings';
 import { parseOrganizations } from '../core/organizations';
 import { checkLatestVersion, getCurrentVersion, type VersionCheckResult } from '../core/version-check';
+import { activeTheme } from '../themes';
 import { renderUpdateNotice } from './update-notice';
 import { esc } from '../utils/helpers';
 import { initLayoutSettings } from './dashboard/layout-settings';
@@ -77,7 +78,7 @@ function renderEntry(button: HTMLElement): void {
   }
 
   const { current, latest } = updateRequired;
-  const hint = `v${current} → v${latest} · 更新后可继续使用`;
+  const hint = `v${current} → v${latest} · Update to continue`;
   button.removeAttribute('title');
   button.setAttribute('aria-label', `Update Auto-Approve Deploy, ${hint}`);
   button.innerHTML = `${ICON_UPDATE}Update
@@ -140,9 +141,9 @@ function buildUpdateDialog(v: VersionCheckResult): HTMLDivElement {
         <span class="aad-update-mark">${ICON_UPDATE}</span>
         <div>
           <span>Auto-Approve Deploy</span>
-          <h2 id="aad-settings-title">需要更新脚本</h2>
+          <h2 id="aad-settings-title">Update required</h2>
         </div>
-        <button type="button" class="aad-icon-btn" data-close aria-label="关闭">${ICON_CLOSE}</button>
+        <button type="button" class="aad-icon-btn" data-close aria-label="Close">${ICON_CLOSE}</button>
       </div>
       ${renderUpdateNotice(v)}
     </div>`;
@@ -160,6 +161,22 @@ function buildUpdateDialog(v: VersionCheckResult): HTMLDivElement {
   });
   close.addEventListener('click', closeSettings);
   return overlay;
+}
+
+function renderVersionSettings(): string {
+  if (__AAD_DEV_SERVER__) {
+    return `<div class="aad-st-row">
+      <div class="aad-st-label"><label>Local development</label><p>Refresh GitHub to load changes from Vite.</p></div>
+    </div>`;
+  }
+  return `<div class="aad-st-row"><div class="aad-st-label"><label>Version</label><p>${esc(getCurrentVersion())}</p></div></div>
+    <div class="aad-st-row">
+      <div class="aad-st-label">
+        <label>Updates</label>
+        <p class="aad-st-status" data-update-status aria-live="polite">Checked automatically whenever you open GitHub (cached for 15 minutes). The script stops working until it is updated.</p>
+      </div>
+      <div class="aad-st-control"><button type="button" class="aad-btn aad-btn--sm" data-check-update>Check for updates</button></div>
+    </div>`;
 }
 
 interface Tab {
@@ -220,14 +237,7 @@ const TABS: Tab[] = [
     icon: ICON_INFO,
     description: 'Auto-Approve Deploy Gates — approves GitHub Actions deployment gates and adds a work dashboard.',
     body: () => `
-      <div class="aad-st-row"><div class="aad-st-label"><label>Version</label><p>${esc(getCurrentVersion())}</p></div></div>
-      <div class="aad-st-row">
-        <div class="aad-st-label">
-          <label>Updates</label>
-          <p class="aad-st-status" data-update-status aria-live="polite">Checked automatically whenever you open GitHub (cached for 15 minutes). The script stops working until it is updated.</p>
-        </div>
-        <div class="aad-st-control"><button type="button" class="aad-btn aad-btn--sm" data-check-update>Check for updates</button></div>
-      </div>
+      ${renderVersionSettings()}
       <div class="aad-st-row">
         <div class="aad-st-label"><label>Links</label>
           <p class="aad-st-links"><a href="${REPO_URL}" target="_blank" rel="noopener">Project on GitHub</a>
@@ -252,7 +262,7 @@ function buildDialog(): HTMLDivElement {
       <div class="aad-st-layout">
         <nav class="aad-st-nav" role="tablist" aria-orientation="vertical" aria-label="Settings sections">
           ${TABS.map((t) => `<button type="button" role="tab" class="aad-st-tab" id="aad-st-tab-${t.id}" data-tab="${t.id}" aria-controls="aad-st-pane-${t.id}">${t.icon}<span>${t.label}</span></button>`).join('')}
-          <span class="aad-st-version">v${esc(getCurrentVersion())}</span>
+          ${__AAD_DEV_SERVER__ ? '' : `<span class="aad-st-version">v${esc(getCurrentVersion())}</span>`}
         </nav>
         <div class="aad-st-content">
           ${TABS.map((t) => `<section class="aad-st-pane" role="tabpanel" id="aad-st-pane-${t.id}" aria-labelledby="aad-st-tab-${t.id}" hidden>
@@ -324,9 +334,9 @@ function buildDialog(): HTMLDivElement {
   initLayoutSettings($('aad-st-dashboard-layout'), config, onChange);
 
   // ── manual update check: bypasses the cache; a newer release locks the script right away ──
-  const checkButton = overlay.querySelector<HTMLButtonElement>('[data-check-update]')!;
-  const status = overlay.querySelector<HTMLElement>('[data-update-status]')!;
-  checkButton.addEventListener('click', async () => {
+  const checkButton = overlay.querySelector<HTMLButtonElement>('[data-check-update]');
+  checkButton?.addEventListener('click', async () => {
+    const status = overlay.querySelector<HTMLElement>('[data-update-status]')!;
     checkButton.disabled = true;
     checkButton.textContent = 'Checking…';
     status.className = 'aad-st-status';
@@ -366,6 +376,10 @@ function onKeydown(e: KeyboardEvent): void {
 /** Mark the script as outdated (or clear it). Settings are unavailable while set. */
 export function setUpdateRequired(info: VersionCheckResult | null): void {
   updateRequired = info;
+  // The version gate removes the page theme and effects. Keep just the update UI's palette.
+  const theme = info ? activeTheme(config.theme) : 'github';
+  if (theme === 'github') delete document.documentElement.dataset.aadUpdateTheme;
+  else document.documentElement.dataset.aadUpdateTheme = theme;
   const entry = document.getElementById(ENTRY_ID);
   if (entry) renderEntry(entry);
   if (document.getElementById(OVERLAY_ID)) { closeSettings(); openSettings(); }

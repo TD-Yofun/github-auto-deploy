@@ -1,22 +1,23 @@
-// Keep the same action color on GitHub's light and dark backgrounds.
+// The header entry lives outside the panel and modal token scopes.
 #aad-settings-entry.aad-needs-update,
 .aad-version-actions .aad-version-install {
+  --aad-update-bg: var(--aad-theme-primary, #0969da);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   padding: 0 12px;
-  border: 1px solid #095fc5;
+  border: 1px solid color-mix(in srgb, var(--aad-update-bg), black 10%);
   border-radius: 6px;
-  background: #0969da;
+  background: var(--aad-update-bg);
   color: #fff;
   box-shadow: inset 0 1px 0 #ffffff26, 0 1px 2px #1f23281a;
   font-size: 14px;
   font-weight: 600;
   line-height: 20px;
   white-space: nowrap;
-  &:hover { background: #075bbd; text-decoration: none; }
-  &:focus-visible { outline: 2px solid var(--focus-outlineColor, #0969da); outline-offset: 2px; }
+  &:hover { background: var(--aad-theme-primary-hover, #075bbd); text-decoration: none; }
+  &:focus-visible { outline: 2px solid var(--aad-theme-accent, var(--focus-outlineColor, #0969da)); outline-offset: 2px; }
 }
 
 #aad-settings-entry.aad-needs-update {
@@ -39,23 +40,26 @@
     width: max-content;
     padding: 12px 14px;
     border-radius: 7px;
-    background: #25292e;
+    background: var(--aad-theme-header, #25292e);
+    border: 1px solid var(--aad-theme-header-border, transparent);
     box-shadow: 0 3px 12px #01040933;
-    color: #e6edf3;
+    color: var(--aad-theme-header-muted, #e6edf3);
     text-align: left;
     font-size: 12px;
     font-weight: 400;
     line-height: 18px;
     pointer-events: none;
-    strong { display: block; margin-bottom: 3px; font-size: 13px; color: #fff; }
+    strong { display: block; margin-bottom: 3px; font-size: 13px; color: var(--aad-theme-header-text, #fff); }
     &::before {
       content: '';
       position: absolute;
       right: 43px;
-      top: -5px;
+      top: -6px;
       width: 10px;
       height: 10px;
       background: inherit;
+      border-top: inherit;
+      border-left: inherit;
       transform: rotate(45deg);
     }
   }
@@ -63,40 +67,51 @@
 }
 
 @keyframes aad-update-pulse {
-  from { box-shadow: 0 0 0 0 #0969da66; }
-  to { box-shadow: 0 0 0 7px #0969da00; }
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--aad-update-bg) 40%, transparent); }
+  to { box-shadow: 0 0 0 7px transparent; }
 }
 
 // Dialog chrome. The comparison, instructions and actions also fit the 360px run panel.
 .aad-update-header {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 12px;
-  padding: 22px 24px 18px;
-  color: var(--aad-fg-muted);
+  padding: 18px 24px;
+  background: var(--aad-theme-header, var(--aad-bg));
+  border-bottom: 1px solid var(--aad-border-muted);
+  color: var(--aad-theme-header-muted, var(--aad-fg-muted));
   font-size: 13px;
-  h2 { margin: 1px 0 0; color: var(--aad-fg); font-size: 19px; line-height: 26px; font-weight: 600; }
-  .aad-icon-btn { align-self: flex-start; margin: -6px -8px 0 auto; }
+  h2 { margin: 1px 0 0; color: var(--aad-theme-header-text, var(--aad-fg)); font-size: 19px; line-height: 26px; font-weight: 600; }
+  .aad-icon-btn {
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin: -4px -8px 0 auto;
+    color: inherit;
+    &:hover { background: var(--aad-theme-header-hover, var(--aad-bg-hover)); }
+  }
 }
 .aad-update-mark {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   width: 46px;
   height: 46px;
   border-radius: 12px;
-  background: var(--bgColor-accent-muted, #ddf4ff);
-  color: var(--fgColor-accent, #0969da);
+  background: var(--aad-theme-settings, var(--bgColor-accent-muted, #ddf4ff));
+  color: var(--aad-theme-highlight, var(--aad-accent));
+  border: 1px solid var(--aad-theme-settings-border, transparent);
   .aad-icon { width: 26px; height: 26px; }
 }
 .aad-update-dialog {
-  .aad-version-body { padding: 0 24px 20px; overflow-y: auto; overscroll-behavior: contain; }
+  --aad-focus: var(--aad-accent);
+  .aad-version-body { padding: 20px 24px; overflow-y: auto; overscroll-behavior: contain; }
   .aad-version-actions { padding: 16px 24px; border-top: 1px solid var(--aad-border-muted); }
 }
 .aad-version-body p { margin: 14px 0 0; color: var(--aad-fg-muted); line-height: 1.65; text-wrap: balance; }
 .aad-version-compare {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   position: relative;
   overflow: hidden;
   border: 1px solid var(--aad-border-muted);
@@ -105,17 +120,20 @@
   text-align: center;
   color: var(--aad-fg-muted);
   font-size: 12px;
-  > div { padding: 13px 18px; overflow-wrap: anywhere; }
+  > div { display: grid; align-content: center; padding: 13px 18px; overflow-wrap: anywhere; }
   strong { display: block; margin-top: 3px; color: var(--aad-fg); font: 600 17px/22px var(--aad-mono); }
   > div:last-child {
-    background: var(--bgColor-accent-muted, #ddf4ff);
-    &, strong { color: var(--fgColor-accent, #0969da); }
+    // The run panel's #aad-info strong also uses this token.
+    --aad-fg: var(--aad-accent);
+    background: var(--aad-theme-hover, var(--bgColor-accent-muted, #ddf4ff));
+    color: var(--aad-accent);
   }
   > span {
     position: absolute;
-    justify-self: center;
+    place-self: center;
     padding: 6px;
     background: var(--aad-bg);
+    color: var(--aad-accent);
     border: 1px solid var(--aad-border-muted);
     border-radius: 50%;
   }
@@ -144,6 +162,13 @@
     .aad-icon { width: 13px; height: 13px; }
   }
   .aad-version-install { height: 36px; padding: 0 16px; text-decoration: none; }
+}
+@media (max-width: 380px) {
+  .aad-update-dialog {
+    .aad-update-header, .aad-version-body, .aad-version-actions { padding-inline: 16px; }
+    .aad-version-actions { justify-content: center; }
+    .aad-version-install { width: 100%; }
+  }
 }
 #aad-info:has(.aad-version-body) {
   max-height: 100%;

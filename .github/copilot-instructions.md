@@ -169,7 +169,7 @@ All state is keyed by `runId`, so multiple tabs running different deploys are in
 
 - `yarn build` → both dev + minified into project root
 - `yarn build:dev` / `yarn build:prod` → individual builds
-- `yarn start` / `yarn dev` → local userscript server for direct GitHub debugging; install `__vite-plugin-monkey.install.user.js` once in Tampermonkey
+- `yarn start` / `yarn dev` → local Vite server. In Ego, enable only `server:Auto-Approve Deploy Gates` and refresh GitHub to load the source. Keep the local loader independent of package versions. Only release builds display versions and check for updates.
 - `yarn dev:build` / `yarn dev:all` → build watch modes
 - `yarn preview:ui` → local Vite preview (settings dialog, run panel)
 - **Always run `yarn build` after touching `src/**`** before committing — both `.user.js` files must be in sync with source.
@@ -185,7 +185,7 @@ Conventional Commits enforced by commitlint. See `.agents/skills/commit/SKILL.md
 - ✅ Key all new persistent state by `runId` **and** use the `aad_<kind>_` prefix list in `storage-cleanup.ts` (`RUN_KEY_PREFIXES`) so it is pruned after 14 days
 - ✅ Update `lastProgressAt` on any meaningful action so watchdog doesn't trigger
 - ✅ The manual **Check for updates** (Settings → About) calls `checkLatestVersion(current, true)` (skips the 15-min cache) and, if outdated, goes through the same `blockForUpdate()` + `checkPage()` as the automatic gate; a *failed* check must never lock anything.
-- ✅ Keep the forced-update gate in `main.ts` (`versionGate`): `checkPage()` must do nothing while `pending`, and no feature may start/mount while `blocked`; a failed check fails open
+- ✅ Keep the forced-update gate in `main.ts` (`versionGate`): `checkPage()` must do nothing while `pending`, and while `blocked` only the update UI keeps the selected palette via `data-aad-update-theme`. Monitoring, dashboard and page effects stay off. A failed check fails open.
 - ❌ Don't gate log writes behind the `saveLog` flag
 - ❌ Don't call `setTimeout` directly for the main poll loop
 - ❌ Don't add a GitHub token flow — DOM only

@@ -50,7 +50,7 @@ for (const [path, theme] of Object.entries(definitions)) {
     const svg = encodeURIComponent(themeAsset(id, file));
     tokens.push(`--aad-theme-${key}:url("data:image/svg+xml,${svg}");`);
   }
-  rules.push(`html[data-aad-theme="${id}"], .aad-theme-preview[data-preview="${id}"]{${tokens.join('')}}`);
+  rules.push(`html[data-aad-theme="${id}"], html[data-aad-update-theme="${id}"], .aad-theme-preview[data-preview="${id}"]{${tokens.join('')}}`);
 }
 
 export const themeStyles = rules.join('\n');

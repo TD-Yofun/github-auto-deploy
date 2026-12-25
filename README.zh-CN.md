@@ -101,7 +101,9 @@ GitHub 顶部 header 图标区（Issues / Pull requests / Inbox 旁）新增了�
 
 ### 强制更新
 
-每次加载 GitHub 页面时，脚本会对比自身 `@version` 与最新 Release（缓存 15 分钟）。版本过期时**所有功能被禁用**：不能监控（包括刷新后的自动恢复）、不显示首页组件、不能打开设置；顶部设置图标变为蓝色 **Update** 按钮，悬停或用键盘聚焦可查看版本变化，点击打开带安装链接的更新弹框，运行面板也显示同样的提示。若版本检查本身失败（网络/GitHub 异常），脚本会放行，避免锁死正在进行的部署。长期不刷新的标签页要到下次加载页面才会重新检查——也可以用 **设置 → About → Check for updates** 立即检查：它会跳过缓存；已是最新或检查失败时只给出提示、不会锁定任何功能；发现新版本时立刻锁定。
+正式版每次加载 GitHub 页面时都会将自身的 `@version` 与最新 Release 比对，结果缓存 15 分钟。发现新版本后，监控、自动恢复、首页组件和设置会暂停使用。顶部设置图标变为 **Update** 按钮，悬停或用键盘聚焦即可对比版本。点击打开弹框，选择 **Update now**，在 Tampermonkey 中确认更新后刷新页面即可继续。顶部按钮、弹框和运行面板的更新提示都会沿用所选主题的配色。
+
+打开 **Settings → About → Check for updates** 可以跳过缓存立即检查。已打开的标签页默认在下次加载时重新检查。检查失败时，脚本会继续运行。
 
 ### 面板交互
 
@@ -220,9 +222,7 @@ yarn dev:all          # 改动时同时重新构建两份
 yarn preview:ui       # 本地 UI 预览（设置对话框、运行面板）：http://127.0.0.1:5173
 ```
 
-要直接在 GitHub 页面调试，运行 `yarn start` 后，首次打开并安装本地开发脚本：
-[http://127.0.0.1:5173/__vite-plugin-monkey.install.user.js](http://127.0.0.1:5173/__vite-plugin-monkey.install.user.js)。
-之后修改源码并刷新匹配的 GitHub 页面即可生效。
+运行 `yarn start`，在 Tampermonkey 中启用 [server:Auto-Approve Deploy Gates](http://127.0.0.1:5173/__vite-plugin-monkey.install.user.js)。在 Ego 中只使用这个本地开发脚本。保持 Vite 运行，刷新 GitHub 即可加载最新源码。**About** 显示 **Local development**，开发模式跳过版本检查，发布新版后无需重装。若服务地址或开发入口的脚本头发生变化，使用 Vite 输出的地址更新同名本地脚本。
 
 ### 项目结构
 

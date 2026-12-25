@@ -170,7 +170,10 @@
         &::after { right: 0; transform: scaleX(-1); }
       }
     }
+  }
 
+  // A blocked release only needs the palette for the notice, never the page effects.
+  html:is([data-aad-theme], [data-aad-update-theme]) {
     :is(#aad-dashboard, #aad-panel, #aad-tab, .aad-modal-overlay) {
       --aad-bg-inset: var(--aad-theme-muted);
       --aad-border: var(--aad-theme-border);
@@ -189,7 +192,9 @@
       .aad-title-icon, .aad-icon-btn { color: var(--aad-theme-highlight); }
       .aad-icon-btn:hover { background: var(--aad-theme-header-hover); }
     }
+  }
 
+  html[data-aad-theme] {
     #aad-dashboard {
       --aad-heat-0: var(--aad-theme-heat-0);
       --aad-heat-1: var(--aad-theme-heat-1);
