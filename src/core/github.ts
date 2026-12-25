@@ -27,8 +27,8 @@ function assertOk(response: Response): void {
 }
 
 /** Fetch a page and return the `payload` of its `react-app.embeddedData` script. */
-export async function fetchEmbeddedPayload<T>(path: string): Promise<T> {
-  const response = await fetch(path, { credentials: 'same-origin', headers: { Accept: 'text/html' } });
+export async function fetchEmbeddedPayload<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(path, { credentials: 'same-origin', headers: { Accept: 'text/html' }, signal });
   assertOk(response);
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
   const raw = doc.querySelector('script[data-target="react-app.embeddedData"]')?.textContent;

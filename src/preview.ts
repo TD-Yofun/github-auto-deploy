@@ -21,9 +21,8 @@ Object.assign(globalThis, {
 const params = new URLSearchParams(location.search);
 if (params.has('spring-festival')) store.set('appearance_theme', 'spring-festival');
 if (params.has('github')) store.set('appearance_theme', 'github');
-if (!params.has('empty')) store.set('dashboard_recent_td-yofun', ['Talkdesk/payments-app', 'Talkdesk/deployments']);
 if (params.has('christmas')) store.set('appearance_theme', 'christmas');
-if (!params.has('empty')) store.set('favorite_repos', ['Talkdesk/atlas-apps-configuration', 'Talkdesk/api-gw-configuration', 'Talkdesk/insurer-360-app', 'Talkdesk/client-profile']);
+if (!params.has('empty')) store.set('favorite_repos', ['Talkdesk/atlas-apps-configuration', 'Talkdesk/api-gw-configuration', 'TD-Yofun/github-auto-deploy', 'Talkdesk/insurer-360-app', 'Talkdesk/client-profile']);
 if (!params.has('empty')) store.set('favorite_tags', { 'talkdesk/atlas-apps-configuration': ['config', 'prod'], 'talkdesk/api-gw-configuration': ['config'], 'talkdesk/insurer-360-app': ['frontend'] });
 const sso = params.has('sso'); // ?sso → organization SSO not authorized (empty results + banner)
 const empty = params.has('empty'); // ?empty → no pull requests at all

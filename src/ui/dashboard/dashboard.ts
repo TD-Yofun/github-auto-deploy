@@ -169,10 +169,9 @@ function build(config: Config): Dashboard {
   }
   const applySidebar = installSidebar(workspace, config, favorites.search.input, signal);
   function setLayout(): void {
-    const { order, density, recent, filters } = config.layout;
+    const { order, density, filters } = config.layout;
     applySidebar();
     root.dataset.density = density;
-    favorites.setRecent(recent);
     if (!filters && !root.classList.contains('hide-filters')) panels.forEach(p => p.controller.resetFilters?.());
     root.classList.toggle('hide-filters', !filters);
     panels.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));

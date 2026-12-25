@@ -27,6 +27,20 @@ export function getFavorites(): string[] {
   return Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string') : [];
 }
 
+const ownerKey = (name: string): string => name.split('/')[0].toLowerCase();
+
+/** Keep owners in first-seen order, even when their pins are interleaved in storage. */
+export function groupByOwner(names: string[]) {
+  const groups = new Map<string, { owner: string; names: string[] }>();
+  for (const name of names) {
+    const key = ownerKey(name);
+    const group = groups.get(key);
+    if (group) group.names.push(name);
+    else groups.set(key, { owner: name.split('/')[0], names: [name] });
+  }
+  return [...groups.values()];
+}
+
 function save(favorites: string[]): void {
   GM_setValue(KEY, favorites);
   listeners.forEach((listener) => listener(favorites));
@@ -121,19 +135,20 @@ export function listTags(): TagSummary[] {
   return [...counts.values()].sort((a, b) => a.tag.localeCompare(b.tag, undefined, { sensitivity: 'base' }));
 }
 
-/**
- * Move a favorite so it is inserted at `position` of the current list (0 … length, i.e. a gap
- * between rows, as drag-and-drop yields). The order is the stored order, so it persists.
- */
+/** The drop position is a gap within the owner's list. Leave other owners' slots untouched. */
 export function moveFavorite(fullName: string, position: number): void {
-  const list = getFavorites();
-  const from = list.findIndex((f) => f.toLowerCase() === fullName.toLowerCase());
+  const all = getFavorites();
+  const owner = ownerKey(fullName);
+  const sameOwner = (name: string) => ownerKey(name) === owner;
+  const group = all.filter(sameOwner);
+  const from = group.findIndex((f) => f.toLowerCase() === fullName.toLowerCase());
   if (from < 0) return;
-  const to = Math.max(0, Math.min(list.length, position)) - (position > from ? 1 : 0);
+  const to = Math.max(0, Math.min(group.length, position)) - (position > from ? 1 : 0);
   if (to === from) return;
-  const [item] = list.splice(from, 1);
-  list.splice(to, 0, item);
-  save(list);
+  const [item] = group.splice(from, 1);
+  group.splice(to, 0, item);
+  let index = 0;
+  save(all.map(name => sameOwner(name) ? group[index++] : name));
 }
 
 export function subscribeFavorites(listener: Listener): () => void {

@@ -68,24 +68,7 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
   }
 }
 .aad-sidebar-tools { flex: none; padding: 14px 16px 0; }
-.aad-sidebar:not(:has(.aad-fav-row:nth-child(4))) { align-self: start; }
-.aad-recent {
-  border-top: 1px solid var(--aad-border-muted);
-  margin-top: 6px;
-  padding-top: 8px;
-  font-size: 13px;
-  > div:first-child, [data-history] > div { display: flex; align-items: center; gap: 6px; min-height: 26px; }
-  button { background: transparent; border: none; padding: 0; cursor: pointer; }
-  [data-recent-toggle] {
-    display: flex; align-items: center; gap: 4px; margin-right: auto;
-    font-size: 12px; color: var(--aad-fg-muted); font-weight: 600;
-    &[aria-expanded=true] .aad-icon { transform: rotate(90deg); }
-  }
-  .aad-icon { color: var(--aad-fg-muted); width: 14px; }
-  .aad-icon-btn { flex: none; height: 24px; &:hover { background: var(--aad-bg-hover); } }
-  a { flex: 1; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; color: inherit; text-decoration: none; }
-  a:hover { color: var(--aad-accent); text-decoration: underline; }
-}
+.aad-sidebar.is-short { align-self: start; }
 
 // Heading kept for screen readers only.
 .aad-sr-only {
@@ -360,13 +343,40 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
 }
 
 /* ── Favorites ────────────────────────────────────────── */
-// A favorite row is quiet: repository name and tags only. The handle (a 24px gutter, full row height),
-// the PR / Actions shortcuts and the tag / remove buttons appear on hover or keyboard focus.
-// The handle lives in the card body's 16px left padding and the buttons float over the row's right end, so
-// nothing is reserved and hovering never reflows the row (nor covers the repository name's start).
+.aad-sidebar .aad-card-body { scroll-padding-top: 36px; }
+.aad-fav-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 -16px; // cover the drag handles while scrolling
+  padding: 10px 0 6px 16px;
+  background: var(--aad-bg);
+  color: var(--aad-accent);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  span {
+    flex: none;
+    width: 20px;
+    border-radius: 6px;
+    background: var(--aad-bg-hover);
+    line-height: 20px;
+    text-align: center;
+  }
+  &::after { content: ''; flex: 1; height: 1px; background: var(--aad-border-muted); }
+}
+.aad-fav-list { container: pins / inline-size; margin: 0; padding: 0; list-style: none; }
 .aad-fav-row {
   position: relative;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  padding: calc(6px + var(--aad-spacing)) 0;
+  border-radius: 6px;
+  &:is(:hover, :focus-within, .is-editing) { background: var(--aad-bg-inset); }
+  :focus-visible { outline: 2px solid var(--aad-focus); outline-offset: -2px; }
   &.is-dragging { opacity: .4; }
   &.is-drop-before::before,
   &.is-drop-after::after {
@@ -381,21 +391,17 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
   &.is-drop-before::before { top: -1px; }
   &.is-drop-after::after { bottom: -1px; }
 }
-.aad-fav-line {
-  position: relative;
-  padding: calc(7px + var(--aad-spacing)) 0;
-}
 .aad-grip {
   position: absolute;
   top: 2px;
   left: -16px; // card body padding
   display: flex;
-  align-items: flex-start; // icon on the name line; the hit area is the whole row
+  align-items: center;
   justify-content: center;
   box-sizing: border-box;
   width: 16px;
   height: calc(100% - 4px); // buttons do not stretch between top and bottom
-  padding: 6px 0 0;
+  padding: 0;
   border: 0;
   border-radius: 6px 0 0 6px;
   color: var(--aad-fg-muted);
@@ -409,71 +415,181 @@ html.aad-home .application-main > :not(#aad-dashboard) { display: none !importan
 .aad-fav-row:focus-within .aad-grip { opacity: .6; &:hover { opacity: 1; color: var(--aad-fg); background: var(--aad-bg-hover); } }
 .aad-grip:focus-visible { opacity: 1; color: var(--aad-fg); outline: 2px solid var(--aad-accent); outline-offset: -2px; }
 
-.aad-fav-main { min-width: 0; }
 .aad-fav-name {
-  display: block;
-  color: var(--aad-fg);
-  font-weight: 600;
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  &:hover { color: var(--aad-accent); text-decoration: underline; }
-}
-.aad-fav-owner { color: var(--aad-fg-muted); font-weight: 400; }
-
-// Floats over the end of the row (fading in from the name) instead of reserving width.
-.aad-fav-actions {
-  position: absolute;
-  top: 5px;
-  right: 0;
-  display: flex;
-  align-items: center;
-  padding-left: 22px;
-  background: linear-gradient(to right, transparent, var(--aad-bg) 22px);
-  opacity: 0;
-  transition: opacity .12s;
-  a.aad-icon-btn { text-decoration: none; }
-}
-.aad-fav-row:hover .aad-fav-actions,
-.aad-fav-row:focus-within .aad-fav-actions,
-.aad-fav-row.is-editing .aad-fav-actions { opacity: 1; }
-// Without hover (touch) the controls stay visible.
-@media (hover: none) {
-  .aad-fav-actions, .aad-fav-row .aad-grip { opacity: 1; }
-}
-
-/* Search results replace the list within its own scroller. */
-.aad-search { position: relative; }
-.aad-search .aad-input { margin: 0; padding: 8px 12px; font-size: 13px; min-height: 36px; border-radius: 7px; }
-#aad-search-results {
-  &:not([hidden]) ~ * { display: none; }
-  .aad-hint { overflow-wrap: anywhere; padding-block: 8px; }
-  .aad-hit-name { overflow-wrap: anywhere; }
-  .aad-empty-state { padding: 16px 8px; }
-  .aad-hit { margin-inline: -10px; padding-right: 4px; border-radius: 6px; }
-  .aad-hit-icon { padding-left: 8px; }
-}
-.aad-hit {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 8px 0 0;
-  &.is-active, &:hover { background: var(--aad-bg-hover); }
+  min-width: 0;
+  flex: 1;
+  min-height: 24px;
+  color: var(--aad-fg);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  .aad-icon { color: var(--aad-fg-muted); opacity: .75; }
+  @container pins (max-width: 280px) { .aad-icon { display: none; } }
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &:hover { color: var(--aad-accent); text-decoration: underline; }
+}
+
+.aad-fav-more { display: none; }
+.aad-fav-actions {
+  display: flex;
+  flex: none;
+  .aad-icon-btn { text-decoration: none; }
+}
+@media (hover: hover) {
+  // Keep the tags in the same grid cell so even wrapped tags hold the row height.
+  .aad-fav-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(42%);
+    column-gap: 8px;
+  }
+  .aad-fav-tags, .aad-fav-actions {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .aad-fav-actions {
+    width: 0;
+    overflow: hidden;
+    opacity: 0;
+    .aad-icon-btn { width: 24px; height: 24px; }
+    .aad-icon { width: 14px; height: 14px; }
+  }
+  .aad-fav-row:is(:hover, :has(:focus-visible), .is-editing):not(:has(.aad-fav-tags:focus-within)) {
+    .aad-fav-tags { opacity: 0; pointer-events: none; }
+    .aad-fav-actions { width: auto; opacity: 1; }
+  }
+}
+// Touch devices expose the shortcuts on demand below the name.
+@media (hover: none) {
+  .aad-fav-row {
+    flex-wrap: wrap;
+    padding-block: calc(4px + var(--aad-spacing));
+    .aad-grip { opacity: .6; }
+  }
+  .aad-fav-tags { max-width: 42%; margin-left: 8px; }
+  .aad-fav-more {
+    display: inline-flex;
+    margin-left: 4px;
+    &[aria-expanded=false] + .aad-fav-actions { display: none; }
+  }
+  .aad-fav-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 4px;
+    .aad-icon-btn { width: 32px; height: 32px; }
+  }
+}
+
+/* Repository search ───────────────────────────────────── */
+.aad-search {
+  position: relative;
+  .aad-input { margin: 0; padding: 8px 36px; font-size: 13px; min-height: 36px; border-radius: 7px; }
+  .aad-input::-webkit-search-cancel-button { display: none; }
+  .aad-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    transform: translateY(-50%);
+  }
+  &:focus-within .aad-search-icon { color: var(--aad-accent); }
+  &.is-loading .aad-search-icon {
+    .aad-icon { visibility: hidden; }
+    &::after {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+      border-top-color: currentColor;
+      border-right-color: currentColor;
+      border-radius: 50%;
+      @media (prefers-reduced-motion: no-preference) { animation: aad-search-spin .7s linear infinite; }
+    }
+  }
+}
+@keyframes aad-search-spin { to { transform: rotate(1turn); } }
+.aad-search-icon {
+  position: absolute;
+  inset: 0 auto 0 12px;
+  display: flex;
+  align-items: center;
+  color: var(--aad-fg-muted);
+  pointer-events: none;
+}
+.aad-search-menu {
+  position: fixed;
+  z-index: 1000;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scroll-padding-block: 36px 6px;
+  border: 1px solid var(--aad-border);
+  border-radius: 10px;
+  background: var(--aad-bg);
+  box-shadow: 0 2px 5px #0104090d, 0 10px 28px #01040926;
+  .aad-hint { padding: 8px; overflow-wrap: anywhere; }
+  .aad-empty-state { padding: 16px 8px; }
+  :focus-visible { outline: 2px solid var(--aad-focus); outline-offset: -2px; }
+  mark {
+    color: var(--aad-accent);
+    background: color-mix(in srgb, var(--aad-accent) 12%, transparent);
+    border-radius: 3px;
+  }
+}
+.aad-search-loading {
+  padding: 10px 8px;
+  font-size: 12px;
+  color: var(--aad-fg-muted);
+}
+.aad-search-group + .aad-search-group, #aad-search-results:not(:empty) + .aad-search-status:not(:empty) {
+  margin-top: 5px;
+  border-top: 1px solid var(--aad-border-muted);
+}
+.aad-search-heading {
+  position: sticky;
+  top: -5px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  color: var(--aad-accent);
+  background: var(--aad-bg);
+  font-size: 12px;
+  line-height: 16px;
+  .aad-icon { width: 14px; height: 14px; }
+  strong { flex-shrink: 0; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+}
+.aad-search-kind { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--aad-fg-muted); }
+.aad-hit {
+  display: flex;
+  align-items: center;
+  padding-right: 4px;
+  border-radius: 6px;
+  &.is-active { background: color-mix(in srgb, var(--aad-accent) 9%, var(--aad-bg)); }
+  .aad-pin { flex: none; }
 }
 .aad-hit-main {
   display: flex;
   flex: 1;
-  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   min-width: 0;
-  padding: 8px 8px 8px 16px;
+  padding: 7px 8px;
   color: var(--aad-fg);
   text-decoration: none;
+  &:hover { color: var(--aad-accent); text-decoration: none; }
+  .aad-icon { margin-top: 2px; color: var(--aad-fg-muted); }
 }
-.aad-hit-name { font-weight: 600; mark { color: inherit; background: color-mix(in srgb, var(--aad-attention) 25%, transparent); border-radius: 2px; } }
-.aad-hit-desc { color: var(--aad-fg-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; mark { color: inherit; background: color-mix(in srgb, var(--aad-attention) 25%, transparent); } }
-.aad-hit-lang { color: var(--aad-fg-muted); font-size: 12px; }
+.aad-hit-text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.aad-hit-name { font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
+.aad-hit-owner { font-weight: 400; color: var(--aad-fg-muted); }
+.aad-hit-desc { color: var(--aad-fg-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aad-pin { &.is-on { color: var(--aad-accent); .aad-icon { fill: currentColor; fill-opacity: .25; } } }
+.aad-fav-owner { color: var(--aad-fg-muted); font-weight: 400; }
 // A starred repository: the pin sits at the right end of the row, over its first line.
 .aad-starred-row { padding-right: 32px; > .aad-pin { position: absolute; top: 6px; right: 0; } > .aad-row-icon { color: var(--aad-attention); } }
 
@@ -535,11 +651,6 @@ button.aad-chip--button {
 .aad-pr-row { position: relative; padding-left: 24px; }
 .aad-pr-row > .aad-row-icon { position: absolute; top: calc(12px + var(--aad-spacing)); left: 2px; &--open { color: var(--aad-success); } &--draft { color: var(--aad-fg-muted); } }
 
-// Search field with the magnifier inside.
-.aad-search-icon { position: absolute; top: 0; bottom: 0; left: 12px; z-index: 1; display: flex; align-items: center; color: var(--aad-fg-muted); pointer-events: none; }
-.aad-search .aad-input.aad-search-input { padding-left: 36px; }
-.aad-hit-icon { padding-left: 16px; align-self: flex-start; padding-top: 12px; }
-.aad-hit-icon + .aad-hit-main { padding-left: 0; }
 .aad-sso-icon { display: inline-flex; flex-shrink: 0; color: var(--aad-attention); }
 .aad-sso .aad-sso-text { flex: 1; min-width: 0; }
 .aad-sso--compact .aad-sso-icon { display: none; }
@@ -592,6 +703,7 @@ button.aad-chip--button {
   font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
+  &[data-tab=""] { padding-inline: 12px; }
   &:hover { color: var(--aad-fg); background: var(--aad-bg-hover); }
   &.is-active { color: var(--aad-fg); background: var(--aad-bg-hover); font-weight: 600; }
 }
@@ -599,7 +711,22 @@ button.aad-chip--button {
 .aad-tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .aad-tab-count { flex: none; padding: 0 6px; border-radius: 10px; background: var(--aad-bg-inset); font-size: 11px; font-weight: 500; line-height: 16px; }
 
-.aad-fav-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.aad-fav-tags {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  .aad-tag {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-color: transparent;
+    font-weight: 500;
+  }
+}
 .aad-tag {
   display: inline-flex;
   align-items: center;

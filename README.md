@@ -20,7 +20,7 @@ Built with **Vite + TypeScript**, outputs `build/auto-approve-deploy.user.js` (d
 - **Watchdog auto-reload** — If no progress for 10 minutes, the page reloads and monitoring resumes from session state
 - **Persistent across refreshes** — Counters, event timeline, and logs are restored after page reload via `wasRunning()` detection
 - **Logs always persisted** — Per-run log buffer survives refresh; download as `aad-run-<runId>.log` anytime
-- **Work dashboard** — Replaces GitHub's home page with pinned repositories, my open PRs (merge / CI / review status), review requests and an organization repository search; SSO-aware
+- **Work dashboard** — Replaces GitHub's home page with pinned repositories, my open PRs (merge / CI / review status), review requests and SSO-aware search across organization and personal repositories
 - **bfcache safe** — `pageshow.persisted` re-initializes the panel after browser back/forward navigation
 - **Global error capture** — `window.error` and `unhandledrejection` are surfaced into the panel log
 - **Version check** — Compares against the latest public userscript release asset; outdated scripts are blocked with a prominent install link
@@ -111,9 +111,8 @@ On every GitHub page load the script compares its `@version` with the latest rel
 
 On `github.com/` the script replaces GitHub's home page with a dashboard (GitHub's own content is only hidden — turn **Work dashboard** off in the settings to get it back):
 
-- **Find or pin a repository** — Press `Alt+K` to focus sidebar search. Matching pins in the current tag appear first, followed by organization and personal repositories. Use ↑ / ↓ to select, Enter to open and Esc to clear. Enter a new `owner/repo` or paste a GitHub repository URL and press Enter to pin it. Organizations are detected automatically or set in **Settings → Dashboard → Organizations**.
-- **Recently opened** — Keeps up to five recently visited unpinned repositories locally per signed-in account. Collapse the list, clear it or pin a repository. Turning this off hides the list and stops recording while keeping existing history.
-- **Pinned repositories** — Pins are stored in Tampermonkey independently of GitHub stars. Hover or focus a row to open PRs or Actions, edit tags or unpin it. Pinning a search result or recent entry while a tag is selected applies that tag. Clear search and choose **All** to reorder pins by dragging a handle or focusing it and pressing ↑ / ↓.
+- **Find or pin a repository** — Press `Alt+K` to focus sidebar search. The dropdown shows matching pins in the current tag immediately. A spinner indicates that GitHub is searching your account and organizations in parallel. Other matches are grouped by owner, with each repository shown once. Use ↑ / ↓ to select and Enter to open. Opening a result, pressing Esc or clicking outside closes the dropdown and clears the query. Enter a new `owner/repo` or paste a GitHub repository URL and press Enter to pin it. Organizations are detected automatically or set in **Settings → Dashboard → Organizations**.
+- **Pinned repositories** — Pins are stored in Tampermonkey independently of GitHub stars. Each owner has one heading, ordered by the first pin for that owner. Filter the list using the tag tabs above it. Hover or focus a repository to replace its tags with shortcuts to PRs, Actions, tag editing and unpinning. On touchscreens, tap **⋯** to show these shortcuts. Pinning a search result while a tag is selected applies that tag. Clear search and choose **All** to reorder pins within an owner group by dragging a handle or focusing it and pressing ↑ / ↓.
 - **My PRs** — with merge status (Ready to merge / Conflicts / Behind base / Blocked), CI status and review status. When a PR is blocked on a review request it says who it waits on (e.g. *Awaiting Talkdesk/industries*); hover a chip for GitHub's own explanation. Click the **CI** chip to open a modal with every check (failed first, then needs-approval, running, passed, skipped), their durations, *Required* badges and links to the logs.
 - **Reviews** — what is on your plate as a reviewer: pull requests where you were asked **personally** (`user-review-requested`), plus pull requests you **already started reviewing** that are not approved yet (`reviewed-by:@me`, not yours). Requests that only reached you through a team (e.g. CODEOWNERS) are left out on purpose — in a large organization that is hundreds of pull requests. This card is a plain list (title, repository, author, age); merge/CI/review status is only shown for your own pull requests.
 - **Issues** — open issues that concern you: **assigned to you** first, then the ones **you opened** that are not assigned to you (issues that merely mention you are left out on purpose). Each row shows the repository, age, comment count, a relation chip and up to three labels (`+N` for the rest). If GitHub omits the embedded issue list from `/issues?q=…`, the panel uses GitHub issue search and shows the opening time for each result.
@@ -122,7 +121,7 @@ On `github.com/` the script replaces GitHub's home page with a dashboard (GitHub
 
 Empty and error states show an icon, a title and a short message (nothing to review, SSO hiding results, GitHub unreachable…).
 
-**Settings → Dashboard → Layout** controls density, sidebar width, the default panel (last visited by default), history and filters. Collapse the sidebar or resize it by dragging the divider or pressing ← / → on it. Double-click to restore adaptive width. Custom widths range from 280 to 480 px and are capped at 40% of the available width. Below 860 px the sidebar moves above the workspace.
+**Settings → Dashboard → Layout** controls density, sidebar width, the default panel (last visited by default) and filters. Collapse the sidebar or resize it by dragging the divider or pressing ← / → on it. Double-click to restore adaptive width. Custom widths range from 280 to 480 px and are capped at 40% of the available width. Below 860 px the sidebar moves above the workspace.
 
 **Panels** lets you switch tabs on or off and reorder them by dragging or pressing ↑ / ↓ on a handle. With all tabs off, pins fill the row. Panels fetch data and show count badges only when first opened. Filters run locally. My PRs offers Ready, CI failed, Waiting and Drafts. Reviews separates Requested and In progress, Issues separates Assigned and Created, and Starred combines language with updates in the last seven days.
 
@@ -236,7 +235,6 @@ src/
     report.ts          ← Report data model + Markdown export (core)
     config.ts          ← Persistent config (interval, saveLog hint, panelVisible, homeDashboard, organizations)
     dashboard-layout.ts ← Panel definitions and layout preferences
-    recent.ts          ← Recently opened repositories
     state.ts           ← Runtime state types + watchdog constant
     log-store.ts       ← Always-on log persistence (batch buffer, debounced flush)
     session.ts         ← Session persistence across refreshes

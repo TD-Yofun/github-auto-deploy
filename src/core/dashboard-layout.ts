@@ -20,7 +20,6 @@ export interface DashboardLayout {
   collapsed: boolean;
   order: string[];
   defaultPanel: string;
-  recent: boolean;
   filters: boolean;
 }
 
@@ -39,7 +38,6 @@ export function normalizeLayout(value: Partial<DashboardLayout> | null): Dashboa
     collapsed: value?.collapsed === true,
     order: [...new Set([...order, ...ids])],
     defaultPanel: ids.includes(preferred) ? preferred : 'last',
-    recent: value?.recent !== false,
     filters: value?.filters !== false,
   };
 }

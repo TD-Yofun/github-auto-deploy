@@ -211,14 +211,13 @@
         margin-block: -6px;
         background: var(--aad-theme-decoration, none) center / contain no-repeat;
       }
-      .aad-count { padding: 1px 8px; border-radius: 12px; font-size: 12px; background: var(--aad-bg-hover); }
       .aad-work-tab.is-active { color: var(--aad-accent); border-bottom-color: currentColor; }
       .aad-tab.is-active { color: #fff; background: var(--aad-theme-primary); }
       .aad-tab.is-active .aad-tab-count { background: transparent; }
-      .aad-card-header .aad-title-icon, .aad-count { color: var(--aad-accent); }
+      .aad-card-header .aad-title-icon, .aad-card-header .aad-badge { color: var(--aad-accent); }
       @media (max-width: 859px) {
         padding: 16px 12px 190px;
-        .aad-card:not(.aad-work) { min-height: 200px; max-height: 36vh; }
+        .aad-sidebar { min-height: 200px; max-height: max(272px, 36vh); }
       }
     }
   }

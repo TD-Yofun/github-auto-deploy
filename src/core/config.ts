@@ -103,9 +103,3 @@ export function loadConfig(): Config {
 export function saveConfigField<K extends keyof typeof STORAGE_KEYS>(key: K, value: Config[K]): void {
   GM_setValue(STORAGE_KEYS[key], value);
 }
-
-/** A different tab may have disabled history since this page loaded. */
-export function historyEnabled(): boolean {
-  return GM_getValue(STORAGE_KEYS.homeDashboard, true) &&
-    GM_getValue<Partial<DashboardLayout>>(STORAGE_KEYS.layout, {})?.recent !== false;
-}

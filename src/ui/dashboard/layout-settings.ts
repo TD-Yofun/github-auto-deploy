@@ -16,7 +16,6 @@ export function initLayoutSettings(host: HTMLElement, config: Config, onChange: 
       </div>
     </div>
     <p class="aad-st-hint">The default panel opens on your next visit. Drag the sidebar divider to resize, or double-click to reset.</p>
-    ${toggleRow('aad-st-recent', 'Recently opened', 'Keep up to five unpinned repositories locally for this account. Turn off to stop recording and hide the list.', config.layout.recent)}
     ${toggleRow('aad-st-filters', 'Show status filters', 'Filter loaded pull requests, reviews, issues and stars.', config.layout.filters)}
     <h4 class="aad-st-subtitle">Panels</h4>
     <p class="aad-st-hint">Drag the handles or focus one and press ↑ or ↓ to reorder tabs. Each panel loads when first opened.</p>
@@ -45,10 +44,8 @@ export function initLayoutSettings(host: HTMLElement, config: Config, onChange: 
     syncWidth();
   };
   syncWidth();
-  for (const key of ['recent', 'filters'] as const) {
-    const input = find<HTMLInputElement>('#aad-st-' + key);
-    input.onchange = () => save({ [key]: input.checked });
-  }
+  const filters = find<HTMLInputElement>('#aad-st-filters');
+  filters.onchange = () => save({ filters: filters.checked });
 
   const orderHost = find('[data-order]');
   const definition = (id: string) => PANEL_DEFINITIONS.find(panel => panel.id === id)!;

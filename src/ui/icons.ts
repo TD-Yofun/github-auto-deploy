@@ -7,6 +7,7 @@ export const ICON_UPDATE = icon('<circle cx="8" cy="8" r="6.75"/><path d="M8 11.
 export const ICON_ARROW_RIGHT = icon('<path d="M2 8h12m-5-5 5 5-5 5"/>');
 export const ICON_EXTERNAL = icon('<path d="M6.5 3H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9.5M8 8l6-6m-5 0h5v5"/>');
 export const ICON_DOWNLOAD = icon('<path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13h11"/>');
+export const ICON_MORE = icon('<path d="M3 8h.1M8 8h.1M13 8h.1" stroke-width="2.5"/>');
 export const ICON_CHEVRON_RIGHT = icon('<path d="m6 3.5 4.5 4.5L6 12.5"/>');
 /** Six-dot drag handle (filled, unlike the stroke icons). */
 export const ICON_GRIP = '<svg class="aad-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="6" cy="4" r="1.2"/><circle cx="10" cy="4" r="1.2"/><circle cx="6" cy="8" r="1.2"/><circle cx="10" cy="8" r="1.2"/><circle cx="6" cy="12" r="1.2"/><circle cx="10" cy="12" r="1.2"/></svg>';
@@ -21,6 +22,8 @@ export const ICON_CALENDAR = icon('<rect x="2" y="3" width="12" height="11" rx="
 export const ICON_ISSUE = icon('<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.2"/>');
 export const ICON_EYE = icon('<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>');
 export const ICON_SEARCH = icon('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/>');
+export const ICON_ORGANIZATION = icon('<path d="M2 14V2h7v12M9 6h5v8M1 14h14M4.5 5h2M4.5 8h2M4.5 11h2M11.5 9h.1M11.5 11.5h.1"/>');
+export const ICON_PERSON = icon('<circle cx="8" cy="5" r="3"/><path d="M2.5 14a5.5 4 0 0 1 11 0"/>');
 export const ICON_REPO = icon('<path d="M3 3.5A1.5 1.5 0 0 1 4.5 2H13v9.5H4.5A1.5 1.5 0 0 0 3 13z"/><path d="M3 13a1.5 1.5 0 0 0 1.5 1.5H13v-3"/>');
 export const ICON_CLOCK = icon('<circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.3 1.5"/>');
 export const ICON_HOME = icon('<path d="m2 7.5 6-5 6 5"/><path d="M3.5 6.5v7h9v-7"/>');

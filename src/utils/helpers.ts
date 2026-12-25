@@ -26,9 +26,14 @@ export function formatDuration(ms: number): string {
   return `${hours}h ${remMins}m`;
 }
 
-/** Render GitHub's `<em>match</em>` markers as `<mark>` while escaping everything else. */
+/** Read GitHub's links and entities as text. Only match markers become markup. */
 export function renderMarked(text: string): string {
-  return text.split(/<\/?em>/).map((part, i) => (i % 2 ? `<mark>${esc(part)}</mark>` : esc(part))).join('');
+  const template = document.createElement('template');
+  template.innerHTML = text;
+  return [...template.content.childNodes].map(node => {
+    const value = esc(node.textContent ?? '');
+    return node.nodeName === 'EM' ? `<mark>${value}</mark>` : value;
+  }).join('');
 }
 
 export function timeAgo(iso: string, now = Date.now()): string {

@@ -36,11 +36,12 @@ interface SearchPayload {
   };
 }
 
-/** `org:` and `user:` qualifiers are OR-ed by GitHub, so one query covers every owner. */
-export async function searchRepositories(organizations: string[], keyword: string, user = ''): Promise<RepositorySearchResult> {
+/** Keep each request scoped, including when automatic organization detection finds nothing. */
+export async function searchRepositories(organizations: string[], keyword: string, user = '', signal?: AbortSignal): Promise<RepositorySearchResult> {
   const scope = [...organizations.map((org) => `org:${org}`), ...(user ? [`user:${user}`] : [])].join(' ');
+  if (!scope) return { hits: [], ssoBlocked: [] };
   const query = `${scope} ${keyword.trim()}`.trim();
-  const payload = await fetchEmbeddedPayload<SearchPayload>(`/search?q=${encodeURIComponent(query)}&type=repositories`);
+  const payload = await fetchEmbeddedPayload<SearchPayload>(`/search?q=${encodeURIComponent(query)}&type=repositories`, signal);
   const route = payload.blackbirdSearchRoute;
 
   const hits = route.results.flatMap((r): RepositoryHit[] => {
